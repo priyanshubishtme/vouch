@@ -4,6 +4,7 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { issue, file, review, interest, certificate } from './claims.js'
 import { answer } from './assistant.js'
+import { preparePolicy } from './issuance.js'
 
 const db = new DatabaseSync(process.env.VOUCH_DB || 'demo.sqlite')
 db.exec(`
@@ -26,6 +27,7 @@ const assets = new Map([
   ['/', ['text/html', 'public/index.html']],
   ['/style.css', ['text/css', 'public/style.css']],
   ['/app.js', ['text/javascript', 'public/app.js']],
+  ['/sale.js', ['text/javascript', 'public/sale.js']],
   ['/valley.png', ['image/png', 'public/valley.png']],
   ['/pixel.woff2', ['font/woff2', 'node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2']],
   ['/mono.woff2', ['font/woff2', 'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2']],
@@ -51,19 +53,27 @@ function dispatch(input, session, res) {
   const cases = stored ? JSON.parse(stored.state) : { current: 'standard' }
   const { action, scenario } = input
   if (action === 'switch') {
-    if (!['standard', 'recent', 'large'].includes(scenario)) throw Error('Unknown policy.')
+    if (!['standard', 'recent', 'large'].includes(scenario) && !(scenario === 'custom' && cases.custom))
+      throw Error('Unknown policy.')
     cases.current = scenario
+  }
+  if (action === 'issue') {
+    if (cases.custom) throw Error('A custom policy already exists in this demo.')
+    cases.custom = preparePolicy(issue('standard'), input)
+    cases.original = cases.custom
+    cases.current = 'custom'
   }
   const name = cases.current
   let card = cases[name] ?? issue(name)
-  if (action !== 'load' && action !== 'switch' && input.policy !== card.policy)
+  if (!['load', 'switch', 'issue'].includes(action) && input.policy !== card.policy)
     throw Error('Policy changed. Reload the page.')
   switch (action) {
+    case 'issue':
     case 'switch':
     case 'load':
       break
     case 'reset':
-      card = issue(name)
+      card = name === 'custom' ? cases.original : issue(name)
       break
     case 'sample':
       return certificate(card, keys.secret)
@@ -80,7 +90,7 @@ function dispatch(input, session, res) {
   }
   cases[name] = card
   save.run(id, JSON.stringify(cases))
-  return { ...card, interest: interest(card) }
+  return { ...card, interest: interest(card), hasCustom: Boolean(cases.custom) }
 }
 
 const server = createServer(async (req, res) => {
@@ -114,7 +124,7 @@ const server = createServer(async (req, res) => {
   res.writeHead(404).end()
 })
 
-const port = Number(process.env.PORT || 3000)
+const port = Number(process.env.PORT || 4177)
 server.listen(port, process.env.HOST || '127.0.0.1', () => {
-  console.log('Vouch listening on port', port)
+  console.log('Vouch listening on port', server.address().port)
 })

@@ -1,3 +1,5 @@
+import { saleForm, printCard } from './sale.js'
+
 const $ = selector => document.querySelector(selector)
 const modal = $('dialog')
 const content = $('article')
@@ -60,17 +62,23 @@ function openCard() {
         <option value="standard">Standard · Clean claim</option>
         <option value="recent">Recent policy · Disclosure review</option>
         <option value="large">High value · Field investigation</option>
+        ${card.hasCustom ? '<option value="custom">Issued at demo counter</option>' : ''}
       </select>
     </label>
     ${summary()}
     <details>
       <summary>Terms & consent at issue</summary>
+      ${row('Nominee relation', card.relationship)}
+      ${row('Penny-drop verification', 'Matched')}
+      ${row('e-Insurance account', card.policy)}
       <p>Death during active cover from ${date(card.sold)} until ${date(card.ends)} pays the nominee after verification and approval. Events outside cover are excluded. Invalid evidence cannot be submitted.</p>
       <p>Section 45 demo rule: possible non-disclosure is reviewed within three years. Above ${money(card.threshold)}, field investigation is required.</p>
       <p>The clock runs from filing. Allow 15 days, or 45 with investigation. If late, estimated interest runs from filing at the sample bank rate of ${card.bankRate}% plus 2 percentage points.</p>
       <p>Hospital consent for verifying this claim was ${card.consent ? 'granted' : 'withheld'} at issue. The verified payout account cannot be edited here.</p>
     </details>
-    ${card.filed ? button('track', 'Track claim') + link('confirm', 'Reset this demo') : button('start', 'Start a claim')}`)
+    ${card.filed ? button('track', 'Track claim') + link('confirm', 'Reset this demo') : button('start', 'Start a claim')}
+    ${link('print', 'Print card')}
+    ${card.hasCustom ? '' : link('sale', 'Issue a demo policy')}`)
   $('#scenario').value = card.scenario
 }
 
@@ -151,6 +159,8 @@ async function query(question) {
 
 async function go(action, data) {
   switch (action) {
+    case 'sale': return show('Issue a Claim Card', saleForm())
+    case 'print': return printCard()
     case 'guide': return guide()
     case 'card': return openCard()
     case 'start': return start()
@@ -177,7 +187,7 @@ async function go(action, data) {
   card = await api(action, data)
   chat = []
   $('#start').innerHTML = (card.filed ? 'View my claim' : 'Start a claim') + ' <b>→</b>'
-  if (action === 'switch' || action === 'reset') openCard()
+  if (['switch', 'reset', 'issue'].includes(action)) openCard()
   if (action === 'review' || action === 'submit') track()
 }
 
@@ -217,6 +227,7 @@ modal.onchange = event => run(async () => {
 modal.onsubmit = event => {
   event.preventDefault()
   const fields = Object.fromEntries(new FormData(event.target))
+  if (event.target.id === 'sale') return run(() => go('issue', fields))
   run(() => event.target.id === 'chat' ? query(fields.question) :
     go('review', { ...fields, decision: event.submitter.value }))
 }

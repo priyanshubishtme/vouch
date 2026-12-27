@@ -1,3 +1,4 @@
+import { gatherRecords, checkDestination } from './records.js'
 import { sign, verify, randomUUID } from 'node:crypto'
 
 const day = 86400000
@@ -9,6 +10,7 @@ export function issue(scenario, now = Date.now()) {
   const large = scenario === 'large'
   const sold = new Date(now)
   sold.setUTCFullYear(sold.getUTCFullYear() - (recent ? 1 : 6))
+  const end = new Date(sold)
   return {
     scenario,
     policy: recent ? '214788302' : large ? '214788303' : '214788301',
@@ -18,11 +20,11 @@ export function issue(scenario, now = Date.now()) {
     account: 'SBI •• 4821',
     amount: large ? 7500000 : 2500000,
     sold: iso(sold),
-    ends: iso(sold.setUTCFullYear(sold.getUTCFullYear() + 20)),
+    ends: iso(end.setUTCFullYear(end.getUTCFullYear() + 20)),
     consent: !recent,
     threshold: 5000000,
     bankRate: 5.5,
-    events: [{ title: 'Claim Card issued', at: iso(sold.setUTCFullYear(sold.getUTCFullYear() - 20)) }],
+    events: [{ title: 'Claim Card issued', at: iso(sold) }],
     status: 'Issued'
   }
 }
@@ -62,14 +64,7 @@ function collect(card, proof) {
   const contestable = proof.death < iso(windowEnd)
   const field = card.amount > card.threshold
   const checks = [
-    ['Death certificate', proof.number + ' · Registry signature valid. Death recorded ' + proof.death],
-    ['Coverage', 'e-Insurance account ' + card.policy + ' · Active on the date of death'],
-    ['Nomination & KYC', card.nominee + ' · ' + card.relationship + ' · Identity matched at issue'],
-    ['Payout destination', card.account + ' · Penny-drop match at issue'],
-    ['Underwriting', 'Policy file · Medical report on record at issue'],
-    ['Hospital record', card.consent
-      ? 'Claims consent on file · Demo discharge register matches'
-      : 'No hospital consent · Skipped without requesting records', card.consent ? 'Matched' : 'Skipped'],
+    ...gatherRecords(card, proof),
     ['Section 45', 'Three-year window ends ' + iso(windowEnd) +
       (contestable ? ' · Review disclosures against underwriting records' : ' · Outside window'),
       contestable ? 'Review' : 'Clear'],
@@ -121,6 +116,7 @@ export function review(card, action, now = Date.now()) {
   const events = [...card.events, event]
   if (investigating) return { ...card, status: 'Officer review', events }
   if (decision === 'decline') return { ...card, closed: now, status: 'Declined', events }
+  checkDestination(card)
   const receipt = {
     transaction: 'UPI-DEMO-' + randomUUID().slice(0, 8),
     account: card.account,

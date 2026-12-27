@@ -247,3 +247,45 @@ summary { cursor: pointer; color: var(--gold) }
   #glow { display: none }
 }
 
+.choice {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #fff9ed;
+}
+.choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 4px 0;
+  accent-color: var(--gold);
+}
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
+  .sky {
+    background:
+      linear-gradient(0deg,var(--deep),transparent 15%,transparent 65%,var(--deep) 95%),
+      url(/valley.png) 80% bottom / auto 70% no-repeat;
+  }
+  main { align-items: start }
+  section p { max-width: 50vw }
+}
+@media print {
+  :root { color-scheme: light; --muted: #333; --gold: #333; --line: #777 }
+  body, dialog, .bar, .panel {
+    background: white;
+    color: black;
+    display: block;
+    margin: 0;
+    max-height: none;
+    width: 100%;
+    max-width: none;
+    border: none;
+    overflow: visible;
+    position: static;
+    font-size: 11pt;
+  }
+  header, main, footer, .sky, button, label, [role=alert] { display: none }
+  dialog::backdrop { background: transparent; backdrop-filter: none }
+  .panel { border: 2px solid #333 }
+  .bar { margin-bottom: 20px }
+}

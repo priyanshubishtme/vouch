@@ -1,0 +1,65 @@
+# Vouch · Claim Card
+
+A life insurance claim demo for IdeationX 3.0. The insurer prepares the card at sale. The family supplies a single signed demo death certificate. An officer reviews the evidence and signs every decision.
+
+![Vouch night landscape](public/valley.png)
+
+## Run locally
+
+Use Node.js 24 or later with npm. Run these commands from the repository root.
+
+```sh
+npm ci
+npm start
+```
+
+Open [Vouch](http://127.0.0.1:4177). No API key, external database or build step is needed. The browser loads the fonts and artwork from the local server.
+
+## Present the demo
+
+1. Open **My Claim Card** to inspect the issued terms and consent. Use **Print card** for a paper copy.
+2. Choose **Start a claim**. Submit the sample directly or download the signed JSON and upload it unchanged.
+3. Look through **Track claim** for the filing time, deadline, checks, source references and activity.
+4. Open **Ask Vouch AI** and ask “What happens next?” or “Who is the nominee?”
+5. Open **Officer desk**. Record a reason and type the fictional officer name `Asha Rao` to approve or decline.
+6. Return to tracking to see the signed outcome. Approval creates a simulated UPI receipt addressed to the verified account.
+
+Try **Issue a demo policy** on the card to recreate the sale. Pick a fictional nominee and matching account, choose hospital consent, accept the terms and sign as `Arjun Sharma`. One extra policy is available per browser session. Try mismatching the account first to see verification fail.
+
+| Demo policy | What to look for |
+| --- | --- |
+| Standard | Clean review with a 15-day clock |
+| Recent | Disclosure investigation within three years, 45 days and hospital access skipped |
+| High value | Field investigation above the illustrative ₹50 lakh threshold |
+| Issued at demo counter | Custom nominee, account and hospital permission |
+
+Investigation requires signed findings before a separate decision. The deadline stays anchored to filing. **Reset this demo** on a filed card clears only that policy's claim.
+
+## How it works
+
+- `server.js` serves an explicit asset list and a JSON API. SQLite stores cases per browser session and a local Ed25519 demo registry key pair.
+- `issuance.js` compares identity and account fixtures and records the consent choice.
+- `claims.js` signs and verifies sample certificates, controls state changes, estimates interest and issues simulated receipts.
+- `records.js` checks fictional policy, KYC, underwriting and bank records. It skips the hospital lookup when consent is absent.
+- `assistant.js` uses a local TF-IDF nearest-neighbour intent classifier. It selects answers populated from the active claim. Its supported topics are proof, timing, amount, investigation, privacy, bank, status and late interest. It can misclassify unfamiliar questions. It has no authority to change the file.
+- `public/` contains the responsive UI, original generated landscape and motion styles. Reduced motion follows the browser preference.
+
+The default database is `demo.sqlite`. Set `VOUCH_DB` to change the path or use `:memory:` for a temporary demo. `PORT` overrides 4177. Session cookies expire after seven days. Stored demo rows remain until the database is cleared.
+
+## Verify
+
+```sh
+npm test
+npx playwright install chromium
+node tests/browser.js
+```
+
+Unit and HTTP tests cover the signature, policy match, consent, nomination, payout, investigation, interest, assistant and session boundaries. The browser script runs desktop, mobile and tablet flows against a separate in-memory server.
+
+## Scope
+
+Use fictional data only. This local sandbox lets the same visitor play both roles. Typed names simulate sign-off. Real authentication, officer credentials, regulated electronic signatures, production key storage, retention controls and external audit infrastructure are outside this demo.
+
+The registry, e-insurance records, hospital, KYC, penny-drop and UPI providers are simulated. There is no connection to DigiLocker, a government registry, an insurer or a payment network. No actual transfers occur.
+
+Timing, simplified Section 45 handling, coverage rules and interest assumptions illustrate the team's brief. The example uses a 5.5% sample bank rate plus two percentage points and simple interest from filing once overdue. These assumptions require legal and insurer review before real use.
