@@ -3,7 +3,7 @@
     border: 1px solid #aaa9a4;
     border-radius: 16px;
     box-shadow: 0 22px 100px #15131030;
-    background: #fcfbf8;
+    background: var(--panel);
     scrollbar-width: thin;
   }
   dialog::backdrop {
@@ -11,8 +11,8 @@
     backdrop-filter: blur(8px);
   }
   dialog .bar {
-    background: #fcfbf8;
-    color: #161616;
+    background: var(--panel);
+    color: var(--ink);
     padding: 8px 12px 8px 26px;
     border-bottom: 1px solid #deded9;
   }
@@ -23,10 +23,10 @@
     height: 34px;
     font: 23px Arial,sans-serif;
   }
-  #close:hover { color: white; background: #151515 }
+  #close:hover { color: white; background: var(--ink) }
   dialog article { animation: enterView .3s ease-out }
   dialog .primary, dialog input, dialog select, .upload { border-radius: 7px }
-  dialog .primary:hover { transform: none; box-shadow: none; background: #323232 }
+  dialog .primary:hover { transform: none; box-shadow: none; background: var(--deep) }
   dialog .ticket { box-shadow: none; border-radius: 10px; border-color: #c8c7c1 }
   dialog article p, dialog article label, .answer span, .question {
     font-family: "Segoe UI", system-ui, sans-serif;
@@ -76,11 +76,11 @@
     margin: 3px 22px 0;
     padding: 12px 16px;
     border-radius: 9px;
-    background: #efeee9;
+    background: var(--mist);
     font-size: 12px;
     color: #565550;
   }
-  .context strong, .context button { color: #191918; font-size: 13px }
+  .context strong, .context button { color: var(--ink); font-size: 13px }
   .conversation {
     flex: 1;
     overflow-y: auto;
@@ -108,7 +108,7 @@
     border: 1px solid #dad9d4;
     border-radius: 9px;
     padding: 12px 15px;
-    background: white;
+    background: var(--panel);
     animation: enterView .35s both;
     transition: border-color .2s, transform .2s;
   }
@@ -118,7 +118,7 @@
   .question {
     max-width: 84%;
     align-self: end;
-    background: #171714;
+    background: var(--action);
     padding: 11px 16px;
     border-radius: 16px 16px 3px 16px;
     width: fit-content;
@@ -130,7 +130,7 @@
     box-shadow: none;
     border: none;
     border-radius: 3px 16px 16px;
-    background: #eeede8;
+    background: var(--mist);
     padding: 11px 16px;
     min-width: 0;
   }
@@ -140,19 +140,19 @@
     border: 1px solid #cccac3;
     box-shadow: 0 3px 12px #16141008;
     border-radius: 14px;
-    background: white;
+    background: var(--panel);
     align-items: center;
     padding: 7px;
     gap: 5px;
     margin: 0;
   }
-  #chat:focus-within { border-color: #161616 }
+  #chat:focus-within { border-color: var(--ink) }
   #chat input { outline: none; background: none; border: 0; font: 16px "Segoe UI",sans-serif }
   #chat button { flex: none; width: 40px; height: 40px; border-radius: 10px }
-  #chat button[type=submit] { background: black; color: white }
+  #chat button[type=submit] { background: var(--action); color: white }
   #chat button[type=submit] svg { transform: rotate(-90deg) }
   #mic svg { width: 22px; height: 22px }
-  #mic:hover { background: #eeede8 }
+  #mic:hover { background: var(--mist) }
   #mic[aria-pressed=true] { background: #ffe6df; color: #ae3219; animation: listen 1s infinite }
   .typing { display: flex; gap: 5px; margin: 18px 0 }
   .typing i { width: 6px; height: 6px; background: #222; animation: dot .7s infinite alternate }
@@ -164,7 +164,7 @@
   .progress li:nth-child(4) { animation-delay: .24s }
   .next {
     border-radius: 10px;
-    background: #eeede8;
+    background: var(--mist);
     padding: 16px;
     margin: 12px 0;
   }
