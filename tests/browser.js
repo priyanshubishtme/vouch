@@ -29,6 +29,7 @@ try {
     const openFile = async () => {
       const reference = await page.locator('#reference').innerText()
       await desk.click('[data-action=refresh]')
+      await desk.click('[data-tab=Open]')
       await desk.click('[data-open="' + reference + '"]')
       await desk.waitForSelector('#review')
     }
@@ -38,6 +39,10 @@ try {
       await desk.check('.verify input')
       await desk.click('[value=' + decision + ']')
       await desk.waitForSelector('[value=' + decision + ']', { state: 'detached' })
+      if (scenario === 'standard' && decision === 'pay') {
+        await page.waitForSelector('.receipt', { timeout: 12000 })
+        return
+      }
       await click('[data-go=refresh]')
     }
     await page.goto('http://127.0.0.1:' + port, { waitUntil: 'networkidle' })
@@ -78,9 +83,11 @@ try {
     await click('#start')
     await check('UPI-DEMO')
     await click('dialog [data-go=ask]')
-    await click('[data-go=status]')
+    await click('[data-question]')
     await check('Your simulated transfer reference')
     if (scenario === 'standard') {
+      await click('dialog [data-go=track]')
+      const paidReference = await page.locator('#reference').innerText()
       await click('#close')
       await click('header [data-go=card]')
       await click('[data-go=sale]')
@@ -104,6 +111,12 @@ try {
       await click('[data-go=reset]')
       await check('Dev Sharma')
       await page.getByText('Issued', { exact: true }).waitFor()
+      await click('#close')
+      await click('nav [data-go=track]')
+      await page.fill('#lookup input', paidReference)
+      await click('#lookup button')
+      await check('UPI-DEMO')
+      assert.equal(await page.locator('#reference').innerText(), paidReference)
     }
     assert.deepEqual(errors, [])
     console.log('Passed', scenario, width, height)

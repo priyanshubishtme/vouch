@@ -188,7 +188,7 @@ document.addEventListener('submit', event => {
   event.preventDefault()
   const fields = Object.fromEntries(new FormData(event.target))
   run(async () => {
-    if (event.target.id === 'login') {
+    if (event.target.matches('#login')) {
       await request('login', fields)
       return authenticated()
     }

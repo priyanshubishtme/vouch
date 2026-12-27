@@ -1,3 +1,4 @@
+import { assistant, query, silence } from './assistant-ui.js'
 import { saleForm, printCard } from './sale.js'
 
 const $ = selector => document.querySelector(selector)
@@ -12,7 +13,7 @@ const button = (action, title, type = 'primary') => `<button class="${type}" dat
 const link = (action, title) => button(action, title, 'secondary')
 let card
 let busy = false
-let chat = []
+
 
 async function api(action, data = {}) {
   const response = await fetch('/api', {
@@ -25,7 +26,9 @@ async function api(action, data = {}) {
   return result
 }
 
-function show(title, html) {
+function show(title, html, view = 'standard') {
+  silence()
+  modal.dataset.view = view
   content.innerHTML = `<h2 id="title">${title}</h2>` + html
   if (!modal.open) modal.showModal()
   $('#title').tabIndex = -1
@@ -121,22 +124,6 @@ function checks() {
   </section>`
 }
 
-function reviewForm(investigating) {
-  const title = investigating ? 'Record investigation findings' : 'Sign a decision'
-  return `<form id="review">
-    <h3>${title}</h3>
-    <p>Demo officer · Asha Rao</p>
-    <label>${investigating ? 'Findings' : 'Reason for decision'}
-      <textarea name="reason" required minlength="5" maxlength="400"></textarea>
-    </label>
-    <label>Type Asha Rao to sign
-      <input name="signature" required autocomplete="off">
-    </label>
-    ${investigating ? '<button class="primary" value="resolve">Complete investigation</button>' :
-      '<button class="primary" value="pay">Approve & simulate payout</button><button value="decline">Decline claim</button>'}
-  </form>`
-}
-
 function receipt() {
   if (!card.receipt) return ''
   return `<div class="receipt">
@@ -157,68 +144,78 @@ function progress() {
   </ol>`
 }
 
-function track(officer = false) {
-  const title = officer ? 'Officer desk' : 'Track claim'
+function lookup() {
+  return `<details class="lookup" ${card.filed ? '' : 'open'}>
+    <summary>Find a claim by reference</summary>
+    <p>Use the VC number you received when filing in this browser.</p>
+    <form id="lookup">
+      <input name="reference" aria-label="Claim reference" placeholder="VC-XXXXXXXX" maxlength="16" required>
+      <button class="primary">Find →</button>
+    </form>
+    ${card.filedClaims.filter(item => item.reference !== card.reference).map(item => `
+      <button class="other" data-reference="${item.reference}">
+        <span>${item.reference} · ${item.policy}</span><strong>${item.status} ↗</strong>
+      </button>`).join('')}
+  </details>`
+}
+
+function track() {
   if (!card.filed) {
-    return show(title, summary() +
-      '<p>No claim has been filed for this policy.</p>' +
-      button('start', 'Start a claim') + link('card', 'Change policy'))
+    return show('Track claim', `
+      <p>No claim has been filed for policy ${card.policy}.</p>
+      ${lookup()}
+      ${button('start', 'Start a claim')}
+      ${link('card', 'Change policy')}`, 'tracker')
   }
-  const investigating = card.status === 'Investigation'
-  const explanation = investigating
-    ? 'An investigation is required. The original clock continues.'
-    : 'The file is ready for the officer to review.'
-  show(title, `
+  const explanation = {
+    Investigation: 'An officer is investigating the flagged checks below. Your original filing date still applies.',
+    'Officer review': 'The evidence is ready. An officer will review it and sign a decision. No action is needed from you.',
+    Paid: 'The officer approved your claim. Your simulated payment details are below.',
+    Declined: 'The officer declined your claim. You can read the signed reason in Activity.'
+  }
+  show('Track claim', `
     <div class="ticket-head">
-      <small>${card.reference}</small>
-      <strong>${card.status}</strong>
+      <strong id="reference">${card.reference}</strong>
+      <button data-go="refresh" aria-label="Refresh status">↻ Refresh</button>
     </div>
     ${progress()}
+    <div class="next">
+      <strong>${card.status}</strong>
+      <p>${explanation[card.status]}</p>
+    </div>
     ${receipt()}
     ${row('Filed', date(card.filed))}
     ${row(card.days + '-day deadline', date(card.due))}
     ${row('Estimated late interest', money(card.interest))}
-    ${!card.closed && !officer ? '<p>' + explanation + '</p>' +
-      button('officer', 'Open demo officer desk') : ''}
-    ${officer ? summary() + checks() + activity() : activity() + checks()}
-    ${officer && !card.closed ? reviewForm(investigating) : ''}
-    ${link('card', 'My Claim Card')} ${link('ask', 'Ask Vouch AI')}`)
+    ${activity()}
+    ${checks()}
+    ${lookup()}
+    ${link('card', 'My Claim Card')} ${link('ask', 'Ask Vouch')}`, 'tracker')
 }
 
-function ask() {
-  show('Ask Vouch AI', `
-    <small>Demo assistant · Policy ${card.policy}</small>
-    <div class="conversation" role="log">
-      ${chat.length ? chat.map(([q, a]) => `
-        <div class="question">${escape(q)}</div>
-        <div class="answer"><svg><use href="#cat"/></svg><span>${escape(a)}</span></div>
-      `).join('') : `
-        <div class="answer">
-          <svg><use href="#cat"/></svg>
-          <span>I can explain your cover, the checks on your file or the next step. Please use fictional details only.</span>
-        </div>`}
-    </div>
-    ${link('status', 'What happens next?')} ${link('deadline', 'When will I get paid?')}
-    <form id="chat">
-      <input aria-label="Question" name="question" placeholder="Ask about this claim…" required maxlength="300">
-      <button class="primary" aria-label="Ask Vouch"><svg><use href="#arrow"/></svg></button>
-    </form>${link('track', 'Track claim')}`)
-  if (chat.length) {
-    modal.scrollTop = modal.scrollHeight
-    $('#chat input').focus({ preventScroll: true })
-  }
+function update(result) {
+  card = result
+  $('#start').textContent = card.filed ? 'View my claim' : 'Start a claim'
+  $('#message').innerHTML = card.filed ? 'Claim update<br>' + card.status : 'Hi, I’m Vouch.<br>How can I help?'
 }
 
-async function query(question) {
-  question = question.trim()
-  if (!question) {
-    $('#chat input').focus()
-    throw Error('Enter a question first.')
+async function refreshTracking() {
+  if (busy || document.hidden || !modal.open || modal.dataset.view !== 'tracker' || !card?.reference || card.closed) return
+  const before = card
+  try {
+    const next = await api('load')
+    if (busy || !modal.open || modal.dataset.view !== 'tracker' || card !== before) return
+    if (before.status !== next.status || before.reference !== next.reference) {
+      update(next)
+      track()
+    }
+  } catch {
+    alertBox.textContent = 'Updates paused. Use Refresh to retry.'
   }
-  const { reply } = await api('ask', { question })
-  chat.push([question, reply])
-  ask()
 }
+setInterval(refreshTracking, 7000)
+document.addEventListener('visibilitychange', refreshTracking)
+modal.addEventListener('close', silence)
 
 async function go(action, data) {
   switch (action) {
@@ -226,11 +223,13 @@ async function go(action, data) {
     case 'print': return printCard()
     case 'card': return openCard()
     case 'start': return start()
-    case 'track': return track()
-    case 'officer': return track(true)
-    case 'ask': return ask()
-    case 'status': return query('What happens next?')
-    case 'deadline': return query('When will I get paid?')
+    case 'track':
+    case 'refresh':
+      update(await api('load'))
+      return track()
+    case 'ask':
+      update(await api('load'))
+      return assistant(card, show)
     case 'confirm':
       return show('Reset demo?', '<p>Clear this policy’s claim and activity in this browser?</p>' +
         button('reset', 'Reset demo') + link('card', 'Cancel'))
@@ -246,12 +245,9 @@ async function go(action, data) {
     case 'submit':
       data = { document: data ?? await api('sample') }
   }
-  card = await api(action, data)
-  chat = []
-  $('#start').textContent = card.filed ? 'View my claim' : 'Start a claim'
-  $('#message').innerHTML = card.filed ? 'Claim update<br>' + card.status : 'Hi, I’m Vouch.<br>How can I help?'
+  update(await api(action, data))
   if (['switch', 'reset', 'issue'].includes(action)) openCard()
-  if (action === 'review' || action === 'submit') track()
+  if (action === 'lookup' || action === 'submit') track()
 }
 
 async function run(task) {
@@ -278,6 +274,9 @@ async function run(task) {
 }
 
 document.addEventListener('click', event => {
+  const target = event.target.closest('button')
+  if (target?.dataset.question) return run(() => query(target.dataset.question, card, api))
+  if (target?.dataset.reference) return run(() => go('lookup', { reference: target.dataset.reference }))
   const action = event.target.closest('[data-go]')?.dataset.go
   if (action) run(() => go(action))
 })
@@ -305,7 +304,7 @@ modal.onsubmit = event => {
   event.preventDefault()
   const fields = Object.fromEntries(new FormData(event.target))
   if (event.target.id === 'sale') return run(() => go('issue', fields))
-  run(() => event.target.id === 'chat' ? query(fields.question) :
-    go('review', { ...fields, decision: event.submitter.value }))
+  if (event.target.id === 'lookup') return run(() => go('lookup', fields))
+  if (event.target.id === 'chat') return run(() => query(fields.question, card, api))
 }
 run(() => {})

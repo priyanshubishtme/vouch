@@ -88,6 +88,44 @@ async function checkKeyboard(page) {
   console.log('Keyboard navigation and chat recovery OK')
 }
 
+async function checkDictation(browser, mode) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  page.setDefaultTimeout(4000)
+  await page.addInitScript(mode => {
+    // Synthetic speech events exercise the UI without requesting device access.
+    window.webkitSpeechRecognition = undefined
+    window.SpeechRecognition = mode === 'unsupported' ? undefined : class {
+      start() {
+        if (mode === 'denied') return this.onerror({ error: 'not-allowed' })
+        this.onresult({ results: [[{ transcript: 'Who is the nominee?' }]] })
+      }
+      stop() { this.onend() }
+      abort() { window.stopped = true }
+    }
+  }, mode)
+  await page.goto(url)
+  await page.click('.bubble')
+  await page.click('#mic')
+  if (mode === 'success') {
+    assert.equal(await page.getAttribute('#mic', 'aria-pressed'), 'true')
+    await page.click('#mic')
+    assert.equal(await page.inputValue('#chat input'), 'Who is the nominee?')
+    assert.equal(await page.locator('.question').count(), 0)
+    await page.fill('#chat input', 'Who is the nominee beneficiary?')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('.answer')
+    assert.match(await page.innerText('.answer'), /Meera Sharma/)
+    await page.click('#mic')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => window.stopped)
+  } else {
+    assert.match(await page.innerText('#dictation'), /denied|unavailable/)
+    assert.ok(await page.locator('#chat input').isEditable())
+  }
+  await page.close()
+  console.log('Dictation UI OK', mode)
+}
+
 async function checkPrint(page) {
   await page.goto(url)
   await page.click('header [data-go=card]')
@@ -117,6 +155,7 @@ try {
   await checkScroll(page)
   await checkKeyboard(page)
   await checkPrint(page)
+  for (const mode of ['success', 'denied', 'unsupported']) await checkDictation(browser, mode)
   assert.deepEqual(failures, [])
 } finally {
   await browser?.close()

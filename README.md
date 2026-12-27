@@ -20,9 +20,10 @@ Open [Vouch](http://127.0.0.1:4177). No API key, external database or build step
 1. Open **My Claim Card** to inspect the issued terms and consent. Use **Print card** for a paper copy.
 2. Choose **Start a claim**. Submit the sample directly or download the signed JSON and upload it unchanged.
 3. Look through **Track claim** for the filing time, deadline, checks, source references and activity.
-4. Open **Ask Vouch AI** and ask “What happens next?” or “Who is the nominee?”
-5. Open **Officer desk**. Record a reason and type the fictional officer name `Asha Rao` to approve or decline.
-6. Return to tracking to see the signed outcome. Approval creates a simulated UPI receipt addressed to the verified account.
+4. Open **Ask Vouch** and ask “What happens next?” or “Who is the nominee?” Use the microphone in a compatible browser to dictate, edit and send. Speech recognition may use an external browser service. Keep all details fictional.
+5. Open [Officer desk](http://127.0.0.1:4177/officer) in a second browser window. Sign in as `AR-01`. At first startup the server generates a random password in the ignored local file `.env.officer`. Use the value after the equals sign. Set `VOUCH_OFFICER_PASSWORD` in the server environment to override it.
+6. Search the queue for the customer's VC reference. Check the evidence and record any required investigation findings. Enter a reason, type `Asha Rao`, confirm your review and choose a decision. Use **Closed** to revisit completed cases and **Sign out** when finished.
+7. Leave **Track claim** open on the customer side to see changes within about seven seconds, or select **Refresh**. Approval creates a simulated UPI receipt addressed to the verified account. Reference lookup works within the original customer browser session.
 
 Try **Issue a demo policy** on the card to recreate the sale. Pick a fictional nominee and matching account, choose hospital consent, accept the terms and sign as `Arjun Sharma`. One extra policy is available per browser session. Try mismatching the account first to see verification fail.
 
@@ -61,7 +62,7 @@ The layout suite checks eight viewport sizes, the interactive kitten, motion pre
 
 ## Scope
 
-Use fictional data only. This local sandbox lets the same visitor play both roles. Typed names simulate sign-off. Real authentication, officer credentials, regulated electronic signatures, production key storage, retention controls and external audit infrastructure are outside this demo.
+Use fictional data only. Customers are identified by browser session. One password-protected demo officer can review all submitted cases on this server. Officer sessions expire after 30 minutes or a server restart. Typed names simulate sign-off. Production identity management, regulated electronic signatures, key storage, retention controls and external audit infrastructure are outside this demo.
 
 The registry, e-insurance records, hospital, KYC, penny-drop and UPI providers are simulated. There is no connection to DigiLocker, a government registry, an insurer or a payment network. No actual transfers occur.
 
