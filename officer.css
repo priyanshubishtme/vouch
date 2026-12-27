@@ -176,3 +176,11 @@ input, textarea { font-weight: 500; background: #fffcfd; border: 1px solid #ccbd
   .file { font-size: 14px; overflow-wrap: anywhere }
   header { height: auto; padding: 16px 0 }
 }
+
+#sort { padding: 10px; border-radius: 10px; border: 1px solid #ccbdc8; background: white }
+header .brand { letter-spacing: -.055em; white-space: nowrap }
+@media (max-width: 500px) {
+  #sort { width: 100%; font-size: 16px }
+  .metrics div { font-size: 12px }
+  header .brand { font-size: 19px; gap: 4px }
+}

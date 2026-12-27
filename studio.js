@@ -3,6 +3,10 @@ const clamp = value => Math.max(0, Math.min(1, value))
 
 // Each glyph is seven rows of six bits. Draw a single crisp outline per line.
 const letters = {
+  L: [48, 48, 48, 48, 48, 48, 63],
+  M: [51, 63, 63, 51, 51, 51, 51],
+  R: [62, 51, 51, 62, 60, 54, 51],
+  D: [60, 54, 51, 51, 51, 54, 60],
   V: [51, 51, 51, 51, 51, 30, 12],
   O: [30, 51, 51, 51, 51, 51, 30],
   U: [51, 51, 51, 51, 51, 51, 30],
@@ -43,7 +47,7 @@ class ClaimPrint extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `
       <div class="paper">
-        <strong><svg><use href="#cat"/></svg> Claim Card</strong>
+        <strong><svg><use href="#mark"/></svg> Claim Card</strong>
         <div class="serial">№ 214788301</div>
         <div class="stub">Nominee verified <b>✓</b></div>
         <div class="stub">Account matched <b>✓</b></div>

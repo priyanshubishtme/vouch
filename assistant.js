@@ -13,7 +13,7 @@ const examples = {
   ],
   card: [
     'what is a claim card', 'how do i print my card',
-    'how does vouch work', 'help me', 'how to use this'
+    'how does claim card work', 'help me', 'how to use this'
   ],
   proof: [
     'how to file a claim', 'submit certificate', 'how do i make a claim',
@@ -95,7 +95,7 @@ export function classify(question) {
   if (/\b(exclusions?|excluded|not covered|stop payment|reject\w*|denied|premiums?)\b/.test(text)) return 'exclusions'
   if (/\b(how much|amount|sum assured)\b/.test(text) && !/\b(time|interest|long)\b/.test(text)) return 'amount'
   if (/\b(covered|coverage|insured|policy number|policy id|expire\w*|validity)\b/.test(text)) return 'coverage'
-  if (/\b(otp|login|sign in|log in|sign-in)\b/.test(text)) return 'signin'
+  if (/\b(otp|login|sign up|signup|sign in|log in|sign-in)\b/.test(text)) return 'signin'
   if (/\b(track|status|progress|next step|what happens next)\b/.test(text)) return 'status'
   if (/\b(when|how long|how many days|deadline|due date)\b/.test(text) && !/missed|late|overdue/.test(text)) return 'timeline'
   if (/\b(nominee|beneficiary|bank account)\b/.test(text)) return 'bank'
@@ -125,7 +125,7 @@ export function answer(card, question) {
   const latest = card.events?.at(-1)
   const answers = {
     hello: 'Hello! I can walk you through a claim, check your cover or explain a decision. ' + next[card.status],
-    signin: 'Choose Sign in, request a code, then select Use this code and Sign in. The code appears on screen for five minutes.',
+    signin: 'Choose Sign in and enter your username and password. New here? Select Sign up to create an account in this browser.',
     card: 'Your Claim Card connects your policy to a verified nominee and account. Open My Claim Card to check the terms or print a copy.',
     coverage: 'Policy ' + card.policy + ' covers ' + card.insured + ' for death from ' + card.sold + ' until ' + card.ends + ' (exclusive). The benefit is ' + money(card.amount) + '.',
     exclusions: card.status === 'Declined'

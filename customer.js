@@ -43,6 +43,9 @@ export function customer(cases, input, registry, persist) {
     case 'ask': {
       const question = String(input.question).slice(0, 300)
       const intent = classify(question)
+      if (input.workspace === '' && ['amount', 'bank', 'status', 'coverage', 'reference', 'receipt', 'privacy'].includes(intent)) {
+        return { reply: 'Sign in to view your policy and claim details. New here? Choose Sign up to create a local account.', action: 'account' }
+      }
       const action = intent === 'signin' ? 'account'
         : ['coverage', 'amount', 'bank', 'card', 'privacy'].includes(intent) ? 'card'
         : intent ? (card.filed ? 'track' : 'start') : 'access'

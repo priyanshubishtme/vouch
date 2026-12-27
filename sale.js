@@ -20,7 +20,7 @@ export function saleForm() {
         </select>
       </label>
       <h3>Purpose & consent</h3>
-      <p>Vouch uses policy, underwriting, nominee identity and account records to verify a death claim and route payment.</p>
+      <p>Claim Card uses policy, underwriting, nominee identity and account records to verify a death claim and route payment.</p>
       <label class="choice">
         <input type="checkbox" name="hospital">
         Allow hospital records to be checked for this claim only (optional).

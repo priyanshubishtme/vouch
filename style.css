@@ -73,13 +73,14 @@ nav button:last-child:hover { text-decoration: none; border-bottom-style: dotted
 }
 h1 { margin: 0; display: grid; gap: min(1.5vw,25px); line-height: 1 }
 pixel-type { display: block }
-pixel-type:first-child { width: 66.67% }
+pixel-type:first-child { width: 82% }
+pixel-type:last-child { width: 65.12% }
 pixel-type svg { width: 100%; height: auto; display: block }
 .intro p {
   font-size: clamp(16px,1.34vw,23px);
   max-width: 39ch;
   line-height: 1.42;
-  margin: clamp(48px,10vh,112px) 0 0;
+  margin: clamp(32px,6vh,74px) 0 0;
   letter-spacing: -.035em;
 }
 .actions, .facts { display: flex; gap: 28px; align-items: center }

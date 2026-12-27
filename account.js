@@ -2,8 +2,10 @@ const menu = document.querySelector('#menu')
 const navigation = document.querySelector('#navigation')
 const header = document.querySelector('#home header')
 const account = document.querySelector('#account')
-const sessionKey = 'vouch:demo:customer'
-const customer = 'VC-4821'
+const sessionKey = 'claimcard:session'
+const accountKey = name => 'claimcard:profile:' + name
+export const owner = () => sessionStorage.getItem(sessionKey) || ''
+
 const compact = matchMedia('(max-width: 1100px)')
 
 function toggle(open) {
@@ -33,7 +35,7 @@ header.addEventListener('focusout', event => {
 })
 
 export function signedIn() {
-  return sessionStorage.getItem(sessionKey) === customer
+  return Boolean(owner())
 }
 
 function syncLabel() {
@@ -41,85 +43,91 @@ function syncLabel() {
 }
 
 syncLabel()
-window.addEventListener('pageshow', syncLabel)
+window.addEventListener('pageshow', event => {
+  // A restored history entry may belong to a previous account in this tab.
+  if (event.persisted) location.reload()
+  else syncLabel()
+})
 
-// A guided role simulation. Never request a real phone number or password.
-export function customerLogin(show, resume, card, action) {
-  show('Customer sign-in', `
-    <div class="identity">
-      <small>${action === 'track' ? 'Sign in to track your claim' : action === 'start' ? 'Sign in to file your claim' : 'Policy nominee'}</small>
-      <strong>${card.nominee}</strong>
-      <span>${card.account}</span>
-    </div>
-    <form id="identify">
-      <label>Customer ID
-        <input required name="customer" value="${customer}" autocomplete="off" maxlength="12">
-      </label>
-      <p role="status">Use the assigned ID above. Your code appears here without an SMS.</p>
-      <button class="primary">Get sign-in code →</button>
-    </form>`, 'signin')
-  document.querySelector('#identify').onsubmit = event => {
-    event.preventDefault()
-    event.stopPropagation()
-    const form = event.currentTarget
-    if (form.elements.customer.value.trim().toUpperCase() !== customer) {
-      form.querySelector('[role=status]').textContent = 'ID not found. Use ' + customer + ' for this practice account.'
-      form.elements.customer.select()
-      return
-    }
-    verify(show, resume, card)
-  }
+// The password-derived workspace key lives only in this tab. The directory
+// stores a salted verifier. Pages is a local demonstration, not a bank login.
+const hex = bytes => Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, '0')).join('')
+
+async function derive(password, salt) {
+  const encode = text => new TextEncoder().encode(text)
+  const base = await crypto.subtle.importKey('raw', encode(password), 'PBKDF2', false, ['deriveBits'])
+  const key = await crypto.subtle.deriveBits({
+    name: 'PBKDF2', hash: 'SHA-256', salt: encode(salt), iterations: 600000
+  }, base, 256)
+  return { workspace: hex(key), verifier: hex(await crypto.subtle.digest('SHA-256', key)) }
 }
 
-function verify(show, resume, card) {
-  const expires = Date.now() + 300000
-  const code = String(100000 + Math.floor(Math.random() * 900000))
-  show('Verify your code', `
-    <p>Enter the six digits below to continue as ${card.nominee}. Your code expires in five minutes.</p>
-    <div class="demo-code">
-      <small>One-time code</small>
-      <strong>${code}</strong>
-      <button id="fill-code">Use this code</button>
-    </div>
-    <form id="verify">
-      <label>Confirmation code
-        <input name="digits" inputmode="numeric" autocomplete="off" maxlength="6"
-          pattern="[0-9]{6}" placeholder="000000" required>
-      </label>
-      <p role="status"></p>
-      <button class="primary">Sign in →</button>
-    </form>
-    <button id="renew">Generate a new code</button>`, 'signin')
-  const form = document.querySelector('#verify')
-  const input = form.elements.digits
-  document.querySelector('#fill-code').onclick = () => {
-    input.value = code
-    form.querySelector('[role=status]').textContent = ''
-    input.focus()
+export function customerLogin(show, resume, action, signup = false) {
+  const purpose = {
+    start: 'File a claim', track: 'Track a claim', card: 'My Claim Card',
+    agreement: 'Filing agreement', account: 'My account'
   }
-  document.querySelector('#renew').onclick = () => verify(show, resume, card)
-  form.onsubmit = event => {
+  show(signup ? 'Create your account' : 'Sign in', `
+    <div class="auth-tabs">
+      <button id="login-tab" aria-pressed="${!signup}">Sign in</button>
+      <button id="signup-tab" aria-pressed="${signup}">Sign up</button>
+    </div>
+    <form id="identify">
+      <p>Continue to <strong>${purpose[action]}</strong>. Use a unique practice login for this browser only.</p>
+      <label>Username
+        <input required name="username" pattern="[A-Za-z0-9_]{3,32}" maxlength="32" autocomplete="off"
+          placeholder="e.g. river_21" title="Use 3–32 letters, numbers or underscores">
+      </label>
+      <label>Password
+        <input type="password" required name="password" minlength="8" maxlength="128"
+          autocomplete="off" placeholder="At least 8 characters">
+      </label>
+      ${signup ? '<label>Confirm password<input type="password" name="confirm" autocomplete="off" required></label>' : ''}
+      <p role="status"></p>
+      <button class="primary">${signup ? 'Create account' : 'Sign in'} →</button>
+    </form>`, 'signin')
+  document.querySelector('#login-tab').onclick = () => customerLogin(show, resume, action)
+  document.querySelector('#signup-tab').onclick = () => customerLogin(show, resume, action, true)
+  const form = document.querySelector('#identify')
+  form.onsubmit = async event => {
     event.preventDefault()
     event.stopPropagation()
-    if (Date.now() > expires) {
-      form.querySelector('[role=status]').textContent = 'Code expired. Generate a new code below.'
-      return
+    const status = form.querySelector('[role=status]')
+    const submit = form.querySelector('button')
+    if (submit.disabled) return
+    const { username, password, confirm } = Object.fromEntries(new FormData(form))
+    const name = username.toLowerCase()
+    const key = accountKey(name)
+    submit.disabled = true
+    status.textContent = 'Checking account…'
+    try {
+      const stored = JSON.parse(localStorage.getItem(key))
+      if (signup && password !== confirm) throw Error('Passwords do not match.')
+      if (signup && stored) throw Error('Username already registered. Sign in or choose another.')
+      if (!signup && !stored) throw Error('Account not found in this browser. Choose Sign up.')
+      const salt = stored?.salt || crypto.randomUUID()
+      const { workspace, verifier } = await derive(password, salt)
+      if (!form.isConnected || !form.closest('dialog').open) return
+      if (signup) {
+        if (localStorage.getItem(key)) throw Error('Username already registered.')
+        localStorage.setItem(key, JSON.stringify({ salt, verifier }))
+      } else if (verifier !== stored.verifier) throw Error('Incorrect password. Try again.')
+      sessionStorage.setItem(sessionKey, workspace)
+      sessionStorage.setItem('claimcard:name', name)
+      syncLabel()
+      resume()
+    } catch (error) {
+      status.textContent = error.message
+    } finally {
+      submit.disabled = false
     }
-    if (input.value !== code) {
-      form.querySelector('[role=status]').textContent = 'That code doesn’t match. Use the code above.'
-      input.select()
-      return
-    }
-    sessionStorage.setItem(sessionKey, customer)
-    syncLabel()
-    resume()
   }
 }
 
 export function profile(show, card) {
   show('My account', `
     <div class="identity">
-      <small>Customer ID · ${customer}</small>
+      <small>Signed in as <b id="username"></b></small>
       <strong>${card.nominee}</strong>
       <span>${card.filedClaims.length} filed in this browser</span>
     </div>
@@ -131,8 +139,10 @@ export function profile(show, card) {
     </div>
     <p>Signing out ends this session. Claims stay on this device.</p>
     <button id="signout" class="secondary">Sign out</button>`, 'account')
+  document.querySelector('#username').textContent = sessionStorage.getItem('claimcard:name')
   document.querySelector('#signout').onclick = () => {
     sessionStorage.removeItem(sessionKey)
+    sessionStorage.removeItem('claimcard:name')
     syncLabel()
     location.reload()
   }
