@@ -10,6 +10,8 @@ async function exercise(width, height) {
   page.on('pageerror', error => errors.push(error.message))
   page.setDefaultTimeout(5000)
   await page.goto(url, { waitUntil: 'networkidle' })
+  await page.waitForSelector('.tour[data-step="1"]')
+  await page.keyboard.press('Escape')
   await page.clock.install()
   await page.clock.pauseAt(new Date(Date.now() + 1000))
   const open = () => page.locator('#home [data-go=tour]:visible').evaluate(el => el.click())

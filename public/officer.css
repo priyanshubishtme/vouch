@@ -97,3 +97,82 @@ aside { position: sticky; top: 18px }
   aside { position: static }
   input, textarea { font-size: 16px }
 }
+
+body {
+  background: radial-gradient(ellipse at top left, #f5e4ef, transparent 55%), #faf7f4;
+  min-height: 100vh;
+  font-size: 16px;
+}
+header { font-weight: 750; padding-inline: 0 }
+header svg, .shield, summary { color: var(--action) }
+main { padding-top: clamp(24px, 5vh, 58px) }
+.login {
+  gap: 0;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  min-height: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 22px 65px #41142c14;
+}
+.login > div {
+  padding: clamp(26px, 5vw, 72px);
+  background:
+    repeating-radial-gradient(circle at 100% 110%, transparent 0 26px, #ffffff14 27px, transparent 28px) right bottom / 55% 55% no-repeat,
+    linear-gradient(145deg,#301940,#851847);
+  color: white;
+}
+.login h1, main h1 { letter-spacing: -.045em; font-weight: 850 }
+.login p { line-height: 1.6 }
+.login > div p { color: #fff0f8 }
+.login small { color: #ffda85; font-weight: 800 }
+.workflow { padding: 0; margin: 34px 0 0; list-style: none; counter-reset: step }
+.workflow li { display: flex; align-items: center; gap: 14px; font-weight: 700 }
+.workflow li::before {
+  counter-increment: step;
+  content: counter(step);
+  flex: 0 0 34px;
+  text-align: center;
+  line-height: 34px;
+  border-radius: 50%;
+  background: #ffffff20;
+}
+#login, aside, .columns > div, #files {
+  background: white;
+  border: 1px solid #eee4ea;
+  border-radius: 20px;
+  box-shadow: 0 12px 36px #45143409;
+}
+#login { padding: clamp(24px, 4vw, 60px); border-radius: 0; box-shadow: none }
+.shield { width: 42px; height: 42px }
+#login h2 { margin: 8px 0 }
+label, button, summary { font-weight: 750 }
+input, textarea { font-weight: 500; background: #fffcfd; border: 1px solid #ccbdc8; border-radius: 10px }
+.primary { border-radius: 11px; min-height: 48px }
+.metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 0 0 24px }
+.metrics div { border-radius: 16px; background: #392042; color: white; padding: 20px }
+.metrics div:nth-child(2) { background: #fcebc9; color: #653d16 }
+.metrics div:last-child { background: #f8dfe8; color: #7b1743 }
+.metrics strong { display: block; font-size: 30px }
+.tools { margin-top: 18px }
+.tools button { border: none; border-radius: 24px; padding: 10px 16px }
+.tools [aria-pressed=true] { background: var(--deep); color: white }
+#files { padding: 6px 18px }
+.file { gap: 8px; font-size: 15px; font-weight: 550 }
+.file:last-child { border: none }
+.file span:nth-child(2), .entry small { color: var(--action); font-weight: 850 }
+.empty { text-align: center }
+.columns { gap: 24px; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr) }
+.columns > div { padding: clamp(18px,3vw,36px) }
+.columns h2 { margin-top: 6px }
+.pair > strong { background: #f5dfec; color: #701640; padding: 7px 14px; border-radius: 20px }
+@media (max-width: 800px) {
+  .login, .columns { grid-template-columns: minmax(0,1fr) }
+  .workflow, .login > div p { display: none }
+  .login h1 { margin: 10px 0 0 }
+  .metrics { gap: 6px }
+  .metrics div { padding: 12px 8px; font-size: 13px; overflow-wrap: anywhere }
+  .tools button { padding: 9px 7px }
+  .file { font-size: 14px; overflow-wrap: anywhere }
+  header { height: auto; padding: 16px 0 }
+}

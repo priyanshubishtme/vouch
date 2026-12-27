@@ -25,6 +25,9 @@ for (const name of [
   await copyFile(name, join(out, name))
 }
 await copyFile('public/kitten.png', join(out, 'kitten.png'))
+const nunito = 'node_modules/@fontsource-variable/nunito'
+await copyFile(join(nunito, 'files/nunito-latin-wght-normal.woff2'), join(out, 'nunito.woff2'))
+await copyFile(join(nunito, 'LICENSE'), join(out, 'NUNITO-LICENSE.txt'))
 const font = 'node_modules/@fontsource/ibm-plex-mono'
 await copyFile(join(font, 'files/ibm-plex-mono-latin-400-normal.woff2'), join(out, 'mono.woff2'))
 await copyFile(join(font, 'LICENSE'), join(out, 'FONT-LICENSE.txt'))

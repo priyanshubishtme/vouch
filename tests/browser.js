@@ -54,7 +54,7 @@ try {
     await click('#verify button')
     if (scenario !== 'standard') {
       await page.selectOption('#scenario', scenario)
-      await check(scenario === 'large' ? '214788303' : '214788302')
+      await check('Life cover · ' + (scenario === 'large' ? '214788303' : '214788302'))
     }
     await click('dialog [data-go=start]')
     if (scenario === 'standard') {

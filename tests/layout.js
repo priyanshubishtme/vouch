@@ -28,7 +28,7 @@ async function checkWidth(page, width, height) {
 
   await page.click('.bubble')
   await page.waitForSelector('#chat')
-  if (height >= 768) await page.waitForSelector('.portrait canvas')
+  if (height >= 768) await page.waitForSelector('.portrait svg')
   await page.fill('#chat input', 'How much is the payout?')
   await page.keyboard.press('Enter')
   await page.waitForSelector('.question')

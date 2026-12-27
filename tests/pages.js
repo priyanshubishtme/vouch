@@ -35,7 +35,7 @@ async function exercise(width, height, scenario) {
   })
   await page.goto(url, { waitUntil: 'networkidle' })
   await page.waitForSelector('.card-friend')
-  await page.click('#home [data-go=tour]:visible')
+  await page.waitForSelector('.tour[data-step="1"]')
   await page.waitForSelector('.scene svg')
   assert.equal(await page.locator('.tour button').count(), 0)
   assert.equal(await page.getAttribute('.tour','data-step'), '1')
@@ -46,6 +46,10 @@ async function exercise(width, height, scenario) {
   }
   await page.click('[data-go=access]')
   await page.click('.access [data-go=card]')
+  await page.fill('#identify input', 'VC-0000')
+  await page.click('#identify button')
+  await page.getByText('ID not found.', { exact: false }).waitFor()
+  await page.fill('#identify input', 'VC-4821')
   await page.click('#identify button')
   const code = await page.innerText('.demo-code strong')
   await page.fill('#verify input', '000000')
@@ -60,6 +64,8 @@ async function exercise(width, height, scenario) {
     await page.getByText('Life cover · 214788302').waitFor()
   }
   await page.click('dialog [data-go=start]')
+  await page.click('.preflight summary')
+  await page.getByText('Hospital records', { exact: true }).waitFor()
   if (scenario === 'standard') {
     const download = page.waitForEvent('download')
     await page.click('[data-go=download]')
@@ -80,7 +86,7 @@ async function exercise(width, height, scenario) {
   assert.match(ref, /^VC-/)
   await page.click('dialog [data-go=access]')
   await page.click('.access a')
-  await page.click('#login button')
+  await officerLogin(page)
   await page.click('[data-open="' + ref + '"]')
   const sign = async decision => {
     await page.fill('[name=reason]', 'Fictional evidence reviewed')
@@ -101,6 +107,8 @@ async function exercise(width, height, scenario) {
   await page.click('[data-question]')
   await page.waitForSelector('.answer')
   assert.match(await page.innerText('.answer'), /UPI-DEMO/)
+  await page.click('.reply-action')
+  assert.equal(await page.innerText('#reference'), ref)
   await page.keyboard.press('Escape')
   await page.click('#account')
   await page.click('#signout')
@@ -111,12 +119,22 @@ async function exercise(width, height, scenario) {
   console.log('Passed', scenario, width, url)
 }
 
+async function officerLogin(page) {
+  await page.fill('#login [name=id]', 'AR-01')
+  await page.fill('#login [name=password]', 'CardDesk!27')
+  await page.click('#login button')
+}
+
 async function freshVisitor() {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
   try {
     await page.goto(url + 'officer.html')
-    assert.equal(await page.locator('input[type=password]').count(), 0)
+    await page.fill('#login [name=id]', 'AR-01')
+    await page.fill('#login [name=password]', 'incorrect')
     await page.click('#login button')
+    await page.getByText('Incorrect officer ID or password.').waitFor()
+    assert.equal(await page.locator('#files').count(), 0)
+    await officerLogin(page)
     await page.waitForSelector('#files .empty')
     assert.equal(await page.locator('[data-open]').count(), 0)
     await page.click('#logout')

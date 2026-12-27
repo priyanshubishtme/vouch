@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import { issue, certificate, file, interest, review } from '../claims.js'
-import { classify } from '../assistant.js'
+import { answer, classify } from '../assistant.js'
 
 const { privateKey, publicKey } = generateKeyPairSync('ed25519')
 const now = Date.UTC(2026, 11, 20)
@@ -58,4 +58,10 @@ test('assistant matches common questions and abstains on unrelated input', () =>
   assert.equal(classify('How much will I get?'), 'amount')
   assert.equal(classify('Who receives the money?'), 'bank')
   assert.equal(classify('pizza'), undefined)
+  assert.match(answer(clean, 'What is covered?'), /Arjun Sharma/)
+  assert.match(answer(clean, 'What can stop payment?'), /excluded/)
+  assert.match(answer(clean, 'What is my claim number?'), /No claim/)
+  assert.ok(answer(pending, 'what is my reference?').includes(pending.reference))
+  assert.match(answer(pending, 'Can I see the receipt?'), /no payment receipt/)
+  assert.match(answer(clean, 'How do I sign in?'), /five minutes/)
 })

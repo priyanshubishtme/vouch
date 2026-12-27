@@ -58,12 +58,12 @@ function summary() {
 
 function openCard() {
   show('My Claim Card', `
-    <label>Demo policy
+    <label>Select policy
       <select id="scenario">
-        <option value="standard">Standard · Clean claim</option>
-        <option value="recent">Recent policy · Disclosure review</option>
-        <option value="large">High value · Field investigation</option>
-        ${card.hasCustom ? '<option value="custom">Issued at demo counter</option>' : ''}
+        <option value="standard">214788301 · Standard cover</option>
+        <option value="recent">214788302 · Recently issued</option>
+        <option value="large">214788303 · High-value cover</option>
+        ${card.hasCustom ? '<option value="custom">Newly issued cover</option>' : ''}
       </select>
     </label>
     ${summary()}
@@ -74,38 +74,49 @@ function openCard() {
       <h3>What could stop payment?</h3>
       <p>Death outside the coverage period is excluded. Unpaid premiums, missing disclosures or a listed exclusion can affect a real policy. This demo checks the coverage dates and flags possible non-disclosure within three years.</p>
       <h3>When is a decision due?</h3>
-      <p>The demo allows 15 days from filing, or 45 days with investigation. A field check applies above ${money(card.threshold)}. Late interest is estimated from filing at the sample bank rate of ${card.bankRate}% plus two percentage points.</p>
+      <p>The decision is due 15 days from filing, or 45 days with investigation. A field check applies above ${money(card.threshold)}. Late interest is estimated from filing at the illustrative bank rate of ${card.bankRate}% plus two percentage points.</p>
       <h3>Verified at issue</h3>
       ${row('Nominee relation', card.relationship)}
       ${row('Penny-drop verification', 'Matched')}
       ${row('e-Insurance account', card.policy)}
       <p>Hospital consent for verifying this claim was ${card.consent ? 'granted' : 'withheld'} at issue. The verified payout account cannot be edited here.</p>
     </details>
-    ${card.filed ? button('track', 'Track claim') + link('confirm', 'Reset this demo') : button('start', 'Start a claim')}
+    ${card.filed ? button('track', 'Track claim') + link('confirm', 'Reset claim') : button('start', 'Start a claim')}
     ${link('print', 'Print card')}
-    ${card.hasCustom ? '' : link('sale', 'Issue a demo policy')}`)
+    ${card.hasCustom ? '' : link('sale', 'Issue a new policy')}`)
   $('#scenario').value = card.scenario
 }
 
-function start() {
+let signedCertificate
+async function start() {
   if (card.filed) return track()
+  const source = await api('sample')
+  signedCertificate = source
   show('Start a claim', `
-    <p>Submit the signed sample below or upload its downloaded JSON file. Please use fictional records only.</p>
+    <p>Review this fictional registry record for policy ${card.policy}. Submitting it starts the claim review.</p>
     <div class="ticket certificate">
-      <div class="ticket-head"><small>Demo registry</small><span class="serial-bars"></span></div>
+      <div class="ticket-head"><small>Civil registry</small><span class="serial-bars"></span></div>
       <h3>Death certificate</h3>
-      ${row('Insured', card.insured)}
-      ${row('Certificate ID', 'DC-' + card.policy)}
+      ${row('Insured', escape(source.proof.name))}
+      ${row('Date of death', date(source.proof.death))}
+      ${row('Certificate ID', escape(source.proof.number))}
       <div class="seal">
         <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="19" cy="19" r="16"/><path d="M11 19l6 6 11-12"/>
         </svg>
-        Digitally signed sample
+        Digitally signed
       </div>
-      ${link('download', 'Download sample ↓')}
+      ${link('download', 'Download certificate ↓')}
     </div>
-    ${button('submit', 'Submit sample certificate →')}
-    <label class="upload">↑ Upload a signed demo file<input type="file" accept=".json" id="upload"></label>
+    <details class="preflight">
+      <summary>What will Vouch check?</summary>
+      <p>The registry signature, name and date are checked against the policy. The insurer also checks the nomination and account set at issue.</p>
+      ${row('Nominee', card.nominee)}
+      ${row('Verified account', card.account)}
+      ${row('Hospital records', card.consent ? 'Consent granted' : 'No access')}
+    </details>
+    ${button('submit', 'Submit certificate →')}
+    <label class="upload">↑ Upload and submit a signed file (.json)<input type="file" accept=".json" id="upload"></label>
     ${link('card', 'View terms or change policy')}`)
 }
 
@@ -202,7 +213,7 @@ function track() {
     ${row('Filed', date(card.filed))}
     ${row(card.days + '-day deadline', date(card.due))}
     ${row('Estimated late interest', money(card.interest))}
-    ${!card.closed ? link('access', 'Try the officer role') : ''}
+    ${!card.closed ? link('access', 'Claim services') : ''}
     ${activity()}
     ${checks()}
     ${lookup()}
@@ -238,14 +249,14 @@ async function go(action, data) {
     return customerLogin(show, () => run(async () => {
       update(await api('load'))
       return go(action)
-    }))
+    }), card, action)
   }
   switch (action) {
     case 'account':
       update(await api('load'))
       return profile(show, card)
     case 'tour': return walkthrough(show)
-    case 'access': return access(show)
+    case 'access': return access(show, card)
     case 'sale': return show('Issue a Claim Card', saleForm())
     case 'print': return printCard()
     case 'card': return openCard()
@@ -258,19 +269,19 @@ async function go(action, data) {
       update(await api('load'))
       return assistant(card, show)
     case 'confirm':
-      return show('Reset demo?', '<p>Clear this policy’s claim and activity in this browser?</p>' +
-        button('reset', 'Reset demo') + link('card', 'Cancel'))
+      return show('Reset claim?', '<p>Clear this policy’s claim and activity in this browser?</p>' +
+        button('reset', 'Reset claim') + link('card', 'Cancel'))
     case 'download': {
-      const blob = new Blob([JSON.stringify(await api('sample'))], { type: 'application/json' })
+      const blob = new Blob([JSON.stringify(signedCertificate)], { type: 'application/json' })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
-      a.download = 'demo-' + card.policy + '.json'
+      a.download = 'certificate-' + card.policy + '.json'
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 1000)
       return
     }
     case 'submit':
-      data = { document: data ?? await api('sample') }
+      data = { document: data ?? signedCertificate }
   }
   update(await api(action, data))
   if (['switch', 'reset', 'issue'].includes(action)) openCard()
@@ -340,3 +351,21 @@ modal.onsubmit = event => {
 // A visitor can click a control while the browser adapter is loading.
 // Share that request instead of dropping the first interaction.
 const initial = go('load').catch(() => {})
+
+// Offer the story once per tab without interrupting a task already in progress.
+const tourKey = 'vouch:welcome:2'
+if (!sessionStorage.getItem(tourKey) && !signedIn() && !location.hash) {
+  const controller = new AbortController()
+  function dismissWelcome() {
+    controller.abort()
+    clearTimeout(timer)
+    sessionStorage.setItem(tourKey, 'seen')
+  }
+  const timer = setTimeout(() => {
+    dismissWelcome()
+    if (!modal.open && !busy && !document.hidden) walkthrough(show)
+  }, 1600)
+  for (const type of ['pointerdown', 'keydown', 'scroll']) {
+    window.addEventListener(type, dismissWelcome, { signal: controller.signal, passive: true })
+  }
+}

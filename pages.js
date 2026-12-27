@@ -4,7 +4,8 @@ import { customer } from './customer.js'
 import { record, assemble, review, interest } from './claim-core.js'
 
 const storageKey = 'vouch:ideationx:claims:1'
-const roleKey = 'vouch:ideationx:officer'
+const roleKey = 'vouch:ideationx:officer:v2'
+const active = () => Number(sessionStorage.getItem(roleKey)) > Date.now()
 const names = ['standard', 'recent', 'large', 'custom']
 const encode = proof => new TextEncoder().encode(JSON.stringify(proof))
 const algorithm = { name: 'ECDSA', hash: 'SHA-256' }
@@ -67,16 +68,19 @@ export async function previewCustomer(input) {
 }
 
 export function previewDesk(action, data) {
-  if (action === 'session') return { authenticated: sessionStorage.getItem(roleKey) === 'demo' }
+  if (action === 'session') return { authenticated: active() }
   if (action === 'login') {
-    sessionStorage.setItem(roleKey, 'demo')
+    // Public training credentials only. Server authentication stays separate.
+    if (data.id?.trim() !== 'AR-01' || data.password !== 'CardDesk!27')
+      throw Error('Incorrect officer ID or password.')
+    sessionStorage.setItem(roleKey, String(Date.now() + 30 * 60000))
     return { authenticated: true }
   }
   if (action === 'logout') {
     sessionStorage.removeItem(roleKey)
     return { authenticated: false }
   }
-  if (!sessionStorage.getItem(roleKey)) throw Error('Open the demo officer desk first.')
+  if (!active()) throw Error('Session expired. Sign in again.')
   const state = load()
   const list = names.map(name => state[name]).filter(card => card?.reference)
   if (action === 'queue') return list.sort((a, b) => a.due - b.due)

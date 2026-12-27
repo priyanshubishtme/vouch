@@ -13,6 +13,7 @@ const preview = document.documentElement.hasAttribute('data-preview')
 
 function signIn() {
   clearTimeout(expires)
+  filter = 'Open'
   current = null
   queue = []
   $('#logout').hidden = true
@@ -21,25 +22,23 @@ function signIn() {
       <div>
         <small>SBI Life IdeationX · Concept demo</small>
         <h1>Officer desk</h1>
-        <p>In this example, the bank confirms the account holder. The insurer’s officer reviews the evidence and signs a decision. The nominee sees the signed reason in Track claim.</p>
-        <div class="scan"></div>
+        <p>Review the evidence behind each claim. Your signed decision and reason go directly to the family’s claim timeline.</p>
+        <ol class="workflow">
+          <li>Verify the certificate and nominee</li>
+          <li>Resolve any flagged checks</li>
+          <li>Sign and release the decision</li>
+        </ol>
       </div>
       <form id="login">
-        ${preview ? `
-        <h2>Officer demo</h2>
-        <p>Explore the queue as Asha Rao. This public simulation only shows claims filed in this browser.</p>
-        <button class="primary">Enter officer demo →</button>
-        <a href="./">File a sample first ↗</a>
-        ` : `
-        <h2>Sign in</h2>
-        <label>Officer ID<input name="id" autocomplete="username" required placeholder="AR-01"></label>
-        <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+        <svg viewBox="0 0 48 48" aria-hidden="true" class="shield" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M24 4 41 11V23Q41 36 24 44Q7 36 7 23V11Z"/>
+          <path d="m16 23 6 6 11-12"/>
+        </svg>
+        <h2>Officer sign-in</h2>
+        <p>${preview ? 'Use your assigned practice credentials. Only claims filed in this browser appear here.' : 'Use your assigned officer credentials.'}</p>
+        <label>Officer ID<input name="id" autocomplete="off" required placeholder="AR-01"></label>
+        <label>Password<input name="password" type="password" required autocomplete="off"></label>
         <button class="primary">Open my queue →</button>
-        <details>
-          <summary>Demo access</summary>
-          <p>Officer AR-01 · Asha Rao. Use the password in the local .env.officer file or request it from the demo host.</p>
-        </details>
-        `}
       </form>
     </section>`
 }
@@ -47,6 +46,7 @@ function signIn() {
 async function request(action, data = {}) {
   if (preview) {
     const { previewDesk } = await import('./pages.js')
+    if (!['session', 'login', 'logout'].includes(action) && !previewDesk('session').authenticated) signIn()
     return previewDesk(action, data)
   }
   const response = await fetch('/desk', {
@@ -84,7 +84,7 @@ function rows() {
       <span>Due ${date(item.due)} →</span>
     </button>`).join('') || `<p class="empty">${queue.length
       ? 'No claims match this view.'
-      : 'No claims yet. File a sample in Customer view, then refresh the queue.'}</p>`
+      : 'No claims yet. Start a claim in Customer view, then refresh this queue.'}</p>`
   document.querySelectorAll('[data-tab]').forEach(tab => {
     tab.setAttribute('aria-pressed', String(tab.dataset.tab === filter))
   })
@@ -94,8 +94,13 @@ async function inbox() {
   queue = await request('queue')
   current = null
   display(`
-    <small>Insurer demo · AR-01 / Asha Rao</small>
+    <small>Claims officer · AR-01 / Asha Rao</small>
     <div class="pair"><h1>Claims queue</h1><button data-action="refresh">↻ Refresh</button></div>
+    <div class="metrics">
+      <div>Awaiting decision<strong>${queue.filter(f => !f.closed && f.status !== 'Investigation').length}</strong></div>
+      <div>Investigations<strong>${queue.filter(f => f.status === 'Investigation').length}</strong></div>
+      <div>Past deadline<strong>${queue.filter(f => !f.closed && f.due < Date.now()).length}</strong></div>
+    </div>
     <details>
       <summary>How to review a claim</summary>
       <ol>

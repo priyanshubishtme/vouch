@@ -29,7 +29,7 @@
   dialog .primary:hover { transform: none; box-shadow: none; background: var(--deep) }
   dialog .ticket { box-shadow: none; border-radius: 10px; border-color: var(--rule) }
   dialog article p, dialog article label, .answer span, .question {
-    font-family: "Segoe UI", system-ui, sans-serif;
+    font-family: Nunito, system-ui, sans-serif;
     font-size: 15px;
     line-height: 1.55;
   }
@@ -147,7 +147,7 @@
     margin: 0;
   }
   #chat:focus-within { border-color: var(--ink) }
-  #chat input { outline: none; background: none; border: 0; font: 16px "Segoe UI",sans-serif }
+  #chat input { outline: none; background: none; border: 0; font: 16px Nunito,sans-serif }
   #chat button { flex: none; width: 40px; height: 40px; border-radius: 10px }
   #chat button[type=submit] { background: var(--action); color: white }
   #chat button[type=submit] svg { transform: rotate(-90deg) }

@@ -1,10 +1,10 @@
 // Shared drawing primitives keep the six scenes consistent at any scale.
-const ink = '#393733'
+const ink = '#37233c'
 const paper = '#fffdf5'
-const linen = '#d6cbb5'
-const mint = '#afc7b5'
-const amber = '#ebc581'
-const rose = '#dfa78a'
+const linen = '#e9cedf'
+const mint = '#addace'
+const amber = '#ffca67'
+const rose = '#ec98b9'
 
 function rect(x, y, width, height, color = paper, radius = 8) {
   return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}" fill="${color}"/>`

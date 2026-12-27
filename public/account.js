@@ -44,33 +44,40 @@ syncLabel()
 window.addEventListener('pageshow', syncLabel)
 
 // A guided role simulation. Never request a real phone number or password.
-export function customerLogin(show, resume) {
+export function customerLogin(show, resume, card, action) {
   show('Customer sign-in', `
     <div class="identity">
-      <small>Sample customer</small>
-      <strong>Meera Sharma</strong>
-      <span>Nominee · SBI account ending 4821</span>
+      <small>${action === 'track' ? 'Sign in to track your claim' : action === 'start' ? 'Sign in to file your claim' : 'Policy nominee'}</small>
+      <strong>${card.nominee}</strong>
+      <span>${card.account}</span>
     </div>
     <form id="identify">
-      <label>Demo customer ID
-        <input required name="customer" value="${customer}" readonly>
+      <label>Customer ID
+        <input required name="customer" value="${customer}" autocomplete="off" maxlength="12">
       </label>
-      <p>Try the sign-in process with fictional details. Your demo code will appear here. No SMS is sent.</p>
-      <button class="primary">Get demo code →</button>
+      <p role="status">Use the assigned ID above. Your code appears here without an SMS.</p>
+      <button class="primary">Get sign-in code →</button>
     </form>`, 'signin')
   document.querySelector('#identify').onsubmit = event => {
     event.preventDefault()
     event.stopPropagation()
-    verify(show, resume)
+    const form = event.currentTarget
+    if (form.elements.customer.value.trim().toUpperCase() !== customer) {
+      form.querySelector('[role=status]').textContent = 'ID not found. Use ' + customer + ' for this practice account.'
+      form.elements.customer.select()
+      return
+    }
+    verify(show, resume, card)
   }
 }
 
-function verify(show, resume) {
+function verify(show, resume, card) {
+  const expires = Date.now() + 300000
   const code = String(100000 + Math.floor(Math.random() * 900000))
-  show('Verify demo code', `
-    <p>Enter the six digits below to continue as Meera Sharma.</p>
+  show('Verify your code', `
+    <p>Enter the six digits below to continue as ${card.nominee}. Your code expires in five minutes.</p>
     <div class="demo-code">
-      <small>Simulated SMS</small>
+      <small>One-time code</small>
       <strong>${code}</strong>
       <button id="fill-code">Use this code</button>
     </div>
@@ -90,12 +97,16 @@ function verify(show, resume) {
     form.querySelector('[role=status]').textContent = ''
     input.focus()
   }
-  document.querySelector('#renew').onclick = () => verify(show, resume)
+  document.querySelector('#renew').onclick = () => verify(show, resume, card)
   form.onsubmit = event => {
     event.preventDefault()
     event.stopPropagation()
+    if (Date.now() > expires) {
+      form.querySelector('[role=status]').textContent = 'Code expired. Generate a new code below.'
+      return
+    }
     if (input.value !== code) {
-      form.querySelector('[role=status]').textContent = 'That code doesn’t match. Use the demo code above.'
+      form.querySelector('[role=status]').textContent = 'That code doesn’t match. Use the code above.'
       input.select()
       return
     }
@@ -108,17 +119,17 @@ function verify(show, resume) {
 export function profile(show, card) {
   show('My account', `
     <div class="identity">
-      <small>Customer demo · ${customer}</small>
-      <strong>Meera Sharma</strong>
+      <small>Customer ID · ${customer}</small>
+      <strong>${card.nominee}</strong>
       <span>${card.filedClaims.length} filed in this browser</span>
     </div>
     <div class="account-links">
       <button data-go="card">My Claim Card <span>↗</span></button>
       <button data-go="start">${card.filed ? 'View current claim' : 'Start a claim'} <span>↗</span></button>
       <button data-go="track">Find a claim by reference <span>↗</span></button>
-      <button data-go="access">How to use the demo <span>↗</span></button>
+      <button data-go="access">Claim services <span>↗</span></button>
     </div>
-    <p>Signing out ends this tab’s customer demo. Sample claims remain available in this browser.</p>
+    <p>Signing out ends this session. Claims stay on this device.</p>
     <button id="signout" class="secondary">Sign out</button>`, 'account')
   document.querySelector('#signout').onclick = () => {
     sessionStorage.removeItem(sessionKey)

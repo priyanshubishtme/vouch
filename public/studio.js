@@ -39,43 +39,6 @@ class PixelType extends HTMLElement {
 }
 customElements.define('pixel-type', PixelType)
 
-// Screen-print the fur. The local darkness determines the thickness of
-// each stripe. A soft highlight runs along the left side of the silhouette.
-class PrintCat extends HTMLElement {
-  async connectedCallback() {
-    const source = new Image()
-    source.src = './kitten.png'
-    await source.decode()
-    const size = 1254
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = size
-    const ctx = canvas.getContext('2d')
-    ctx.drawImage(source, 0, 0, size, size)
-    const pixels = ctx.getImageData(0, 0, size, size)
-    const data = pixels.data
-    const pitch = 19
-    for (let y = 0; y < size; y++) {
-      const edge = Math.abs((y % pitch) - 9) / 9
-      for (let x = 0; x < size; x++) {
-        const index = (y * size + x) * 4
-        const shade = (255 - data[index]) / 255
-        const light = clamp((x - 125 + y * .08) / 470)
-        const density = clamp((shade - .045) * 1.85) * (.18 + light * .82)
-        const stripe = clamp((density - edge) * 7 + .35)
-        const ink = clamp(stripe * .46 + shade * .95 + Math.max(0, shade - .55))
-        const tone = 250 - ink * 200
-        data[index] = tone
-        data[index + 1] = tone + ink * 2
-        data[index + 2] = tone + ink * 3
-        data[index + 3] = 255 * clamp((shade - .01) * 10)
-      }
-    }
-    ctx.putImageData(pixels, 0, 0)
-    this.append(canvas)
-  }
-}
-customElements.define('print-cat', PrintCat)
-
 class ClaimPrint extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `

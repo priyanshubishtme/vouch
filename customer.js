@@ -1,5 +1,5 @@
 import { issue, interest } from './claim-core.js'
-import { answer } from './assistant.js'
+import { answer, classify } from './assistant.js'
 import { preparePolicy } from './issuance.js'
 
 export function customer(cases, input, registry, persist) {
@@ -40,8 +40,14 @@ export function customer(cases, input, registry, persist) {
     case 'submit':
       card = registry.submit(card, input.document)
       break
-    case 'ask':
-      return { reply: answer(card, String(input.question).slice(0, 300)) }
+    case 'ask': {
+      const question = String(input.question).slice(0, 300)
+      const intent = classify(question)
+      const action = intent === 'signin' ? 'account'
+        : ['coverage', 'amount', 'bank', 'card', 'privacy'].includes(intent) ? 'card'
+        : intent ? (card.filed ? 'track' : 'start') : 'access'
+      return { reply: answer(card, question), action }
+    }
     default:
       throw Error('Unknown action.')
   }

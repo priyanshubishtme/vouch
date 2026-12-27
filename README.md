@@ -14,7 +14,7 @@ Choose **Watch walkthrough** to start a 42-second illustrated tour. It advances 
 
 Select **Sign in** or **Start a claim**. The demo uses a fictional customer ID for Meera Sharma.
 
-1. Select **Get demo code**.
+1. Select **Get sign-in code**.
 2. Select **Use this code** or enter the six digits displayed on screen.
 3. Select **Sign in**. If you started from a claim, the certificate opens automatically.
 
@@ -22,14 +22,14 @@ This is a role simulation. No SMS leaves the browser, and no real identity is au
 
 On smaller screens, open the menu beside Sign in to find the Claim Card, tracking, officer desk and role guide.
 
-**Demo access** explains how to try both roles.
+**Claim services** links to filing, tracking, policy details, review and the walkthrough. The walkthrough starts once per tab after a short idle period. Selecting an action first skips it.
 
 1. Choose **Start a claim**, submit the sample and note the VC reference.
-2. Choose **Try the officer role**, open **Officer desk** and enter the officer demo.
+2. Open **Officer desk** and enter the public practice ID `AR-01` and password `CardDesk!27`.
 3. Review the file, enter a fictional reason, sign as Asha Rao and confirm the evidence check. Select the simulated decision.
 4. Return to **Customer view** and select **Track claim** to see the result.
 
-The public preview runs entirely in one browser. Its officer role is a simulation with no authentication. Use the same browser profile for both roles. Site storage holds fictional cases and a browser-generated signing key. Clearing site data removes both. No real customer or officer credentials should be entered.
+The public preview runs entirely in one browser. The officer password is checked in the browser and visible in the source. It provides no security for real records. Use the same browser profile for both roles. Site storage holds fictional cases and a browser-generated signing key. Clearing site data removes both. No real customer or officer credentials should be entered.
 
 The local server below provides password-protected review and separate customer sessions across browsers. The two versions share the same eligibility checks, assistant and officer decision logic. Files signed in one environment are intentionally rejected in the other.
 
@@ -72,7 +72,7 @@ Open [Vouch](http://127.0.0.1:4177). No API key, external database or build step
 6. Search the queue for the customer's VC reference. Check the evidence and record any required investigation findings. Enter a reason, type `Asha Rao`, confirm your review and choose a decision. Use **Closed** to revisit completed cases and **Sign out** when finished.
 7. Leave **Track claim** open on the customer side to see changes within about seven seconds, or select **Refresh**. Approval creates a simulated UPI receipt addressed to the verified account. Reference lookup works within the original customer browser session.
 
-Try **Issue a demo policy** on the card to recreate the sale. Pick a fictional nominee and matching account, choose hospital consent, accept the terms and sign as `Arjun Sharma`. One extra policy is available per browser session. Try mismatching the account first to see verification fail.
+Try **Issue a new policy** on the card to recreate the sale. Pick a fictional nominee and matching account, choose hospital consent, accept the terms and sign as `Arjun Sharma`. One extra policy is available per browser session. Try mismatching the account first to see verification fail.
 
 | Demo policy | What to look for |
 | --- | --- |
@@ -81,7 +81,7 @@ Try **Issue a demo policy** on the card to recreate the sale. Pick a fictional n
 | High value | Field investigation above the illustrative ₹50 lakh threshold |
 | Issued at demo counter | Custom nominee, account and hospital permission |
 
-Investigation requires signed findings before a separate decision. The deadline stays anchored to filing. **Reset this demo** on a filed card clears only that policy's claim.
+Investigation requires signed findings before a separate decision. The deadline stays anchored to filing. **Reset claim** on a filed card clears only that policy's claim.
 
 ## How it works
 
@@ -90,7 +90,7 @@ Investigation requires signed findings before a separate decision. The deadline 
 - `claims.js` signs and verifies sample certificates, controls state changes, estimates interest and issues simulated receipts.
 - `records.js` checks fictional policy, KYC, underwriting and bank records. It skips the hospital lookup when consent is absent.
 - `assistant.js` uses a local TF-IDF nearest-neighbour intent classifier. It selects answers populated from the active claim. Its supported topics are proof, timing, amount, investigation, privacy, bank, status and late interest. It can misclassify unfamiliar questions. It has no authority to change the file.
-- `public/` contains the responsive UI, an animated Claim Card mascot, a canvas-rendered kitten in Ask Vouch and a six-step illustrated claim walkthrough. Reduced motion follows the browser preference.
+- `public/` contains the responsive UI, an animated Claim Card mascot, an animated SVG kitten in Ask Vouch and a six-step illustrated claim walkthrough. Reduced motion follows the browser preference.
 
 The default database is `demo.sqlite`. Set `VOUCH_DB` to change the path or use `:memory:` for a temporary demo. `PORT` overrides 4177. Session cookies expire after seven days. Stored demo rows remain until the database is cleared.
 
