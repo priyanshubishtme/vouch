@@ -97,13 +97,7 @@ export function assistant(card, show) {
         <button type="submit" aria-label="Send question"><svg><use href="#arrow"/></svg></button>
       </form>
     </div>`, 'assistant')
-  const canvas = $('print-cat canvas')
-  if (canvas && $('.portrait')) {
-    const mini = document.createElement('canvas')
-    mini.width = mini.height = 240
-    mini.getContext('2d').drawImage(canvas, 0, 0, 240, 240)
-    $('.portrait').append(mini)
-  }
+  if ($('.portrait')) $('.portrait').append(document.createElement('print-cat'))
   $('#mic').onclick = dictate
   const log = $('.conversation')
   log.scrollTop = log.scrollHeight

@@ -1,21 +1,21 @@
 #home {
   background:
-    radial-gradient(ellipse at 82% 53%, #e6e4df 0%, transparent 57%),
-    linear-gradient(110deg, #f8f6f1 10%, #f1efe9 72%);
+    radial-gradient(ellipse at 82% 53%, #f7deea 0%, transparent 57%),
+    linear-gradient(110deg, #fffaf2 10%, #fbf5f2 72%);
 }
 .brand svg, .actions [data-go=ask], .scroll, .mobile-tour { color: var(--action) }
-pixel-type + pixel-type { color: #383836 }
+pixel-type + pixel-type { color: #502246 }
 .lines { opacity: .32 }
-.lines i { background: #63635f }
-.stage::after { opacity: .3; background: repeating-linear-gradient(0deg,#535350 0 1px,transparent 1px 8px) }
+.lines i { background: #965479 }
+.stage::after { opacity: .3; background: repeating-linear-gradient(0deg,#965479 0 1px,transparent 1px 8px) }
 .intro p, .facts { color: var(--quiet) }
 .facts i { background: #a08457 }
 .bubble {
-  --ink: #373735;
+  --ink: #46223f;
   --paper: #faf8f3;
   background: var(--paper);
   border: 2px solid var(--ink);
-  box-shadow: 3px 3px #858177;
+  box-shadow: 3px 3px #c17a96;
 }
 .bubble i { background: var(--action); animation: none }
 #guide, .sticky { background: var(--deep) }
@@ -35,7 +35,7 @@ pixel-type + pixel-type { color: #383836 }
 .sbi strong {
   font: bold 20px/1 Arial,sans-serif;
   letter-spacing: -.05em;
-  color: #363635;
+  color: #372160;
 }
 .sbi span { font: 11px/1.3 Mono,monospace; color: var(--quiet) }
 nav { gap: clamp(16px,2.2vw,38px) }
@@ -352,3 +352,57 @@ nav [data-go=card] { border-bottom: 1px solid; padding: 3px 0 }
   .seal, .certificate::after { display: none }
 }
 .segments.suspended .playing-step::before { animation-play-state: paused }
+.sbi b { color: var(--action) }
+.portrait print-cat { display: block }
+.card-friend { overflow: visible }
+.card-friend .wave {
+  transform-origin: 532px 142px;
+  animation: hello 6s ease-in-out infinite;
+}
+.card-friend .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blinkCard 5s ease-in-out infinite;
+}
+.card-body { animation: breatheCard 4s ease-in-out infinite }
+.glints { animation: shimmerCard 3s ease-in-out infinite }
+@keyframes hello {
+  0%, 35%, 100% { transform: rotate(0deg) }
+  8%, 26% { transform: rotate(-13deg) }
+  17% { transform: rotate(6deg) }
+}
+@keyframes breatheCard {
+  50% { translate: 0 -4px }
+}
+@keyframes shimmerCard {
+  50% { opacity: .45 }
+}
+@keyframes blinkCard {
+  0%, 63%, 68%, 100% { transform: scaleY(1) }
+  65% { transform: scaleY(.08) }
+}
+@media screen {
+  .ticket.cover-card {
+    background:
+      repeating-radial-gradient(circle at 100% 0, transparent 0 28px, #ffffff14 29px, transparent 30px) right top / 146px 120px no-repeat,
+      linear-gradient(125deg, #341950, #951746);
+    color: #fffaf1;
+    border-radius: 16px;
+    border: 0;
+    box-shadow: 0 6px 14px #44213e26;
+  }
+  .cover-card .row { border-color: #ffffff40 }
+  .cover-card :is(small, h3, strong, span) { color: inherit }
+  .gold-chip {
+    width: 36px;
+    height: 26px;
+    border-radius: 6px;
+    background:
+      linear-gradient(90deg, transparent 34%, #af6a30 34% 37%, transparent 37% 63%, #af6a30 63% 66%, transparent 66%),
+      linear-gradient(transparent 45%, #af6a30 45% 49%, transparent 49%),
+      linear-gradient(130deg, #ffe49c, #f1ad37);
+  }
+}
+@media print {
+  dialog h3 { margin: 6px 0; font-size: 14px }
+}

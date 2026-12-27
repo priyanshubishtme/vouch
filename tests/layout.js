@@ -15,19 +15,20 @@ let browser
 async function checkWidth(page, width, height) {
   await page.setViewportSize({ width, height })
   await page.goto(url)
-  await page.locator('canvas').waitFor()
+  await page.locator('.card-friend').waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
   const headline = await page.locator('h1').boundingBox()
-  const kitten = await page.locator('canvas').boundingBox()
+  const mascot = await page.locator('.card-friend').boundingBox()
   const bubble = await page.locator('.bubble').boundingBox()
-  assert.ok(kitten.width > 200)
-  assert.ok(kitten.x >= headline.x + headline.width ||
-    kitten.y >= headline.y + headline.height, 'Kitten overlaps title')
-  assert.ok(bubble.y + bubble.height < kitten.y + kitten.height * .06, 'Bubble covers ears')
+  assert.ok(mascot.width > 200)
+  assert.ok(mascot.x >= headline.x + headline.width ||
+    mascot.y >= headline.y + headline.height, 'Mascot overlaps title')
+  assert.ok(bubble.y + bubble.height < mascot.y + mascot.height * .06, 'Bubble covers mascot')
 
   await page.click('.bubble')
   await page.waitForSelector('#chat')
+  if (height >= 768) await page.waitForSelector('.portrait canvas')
   await page.fill('#chat input', 'How much is the payout?')
   await page.keyboard.press('Enter')
   await page.waitForSelector('.question')
@@ -72,7 +73,7 @@ async function checkScroll(page) {
     await page.waitForSelector('claim-print[data-page="' + index + '"]')
     assert.equal(await print.getAttribute('data-page'), String(index))
   }
-  const animation = await page.locator('.bubble i').evaluate(el => getComputedStyle(el).animationName)
+  const animation = await page.locator('.card-friend .wave').evaluate(el => getComputedStyle(el).animationName)
   assert.equal(animation, 'none')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
@@ -85,7 +86,7 @@ async function checkScroll(page) {
 
 async function checkKeyboard(page) {
   await page.goto(url)
-  await page.locator('canvas').waitFor()
+  await page.locator('.card-friend').waitFor()
   await page.keyboard.press('Tab')
   assert.equal(await page.locator('.skip').evaluate(el => el === document.activeElement), true)
   await page.keyboard.press('Enter')

@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#f1efe9">
   <title>Vouch — Life insurance claims</title>
   <link rel="preload" href="/mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/kitten.png" as="image">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/desk.css">
   <link rel="stylesheet" href="/workspace.css">
@@ -28,7 +27,7 @@
     <section id="home">
       <header>
         <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
-        <span class="sbi"><strong>SBI Life</strong><span>IdeationX 3.0<br>Concept demo</span></span>
+        <span class="sbi"><strong>SBI <b>Life</b></strong><span>IdeationX 3.0<br>Concept demo</span></span>
         <button id="account" data-go="account">Sign in</button>
         <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation">
           <span></span><span></span><span></span>
@@ -46,7 +45,7 @@
           <pixel-type>VOUCH</pixel-type>
           <pixel-type>AI AGENT</pixel-type>
         </h1>
-        <p>See how a family could file a life insurance claim with one certificate and follow each check.</p>
+        <p>A Claim Card from day one. See how your family could file with one signed certificate and track every check.</p>
         <div class="actions">
           <button class="primary" data-go="start" id="start">Start a claim</button>
           <button data-go="ask">Ask Vouch <svg><use href="#arrow"/></svg></button>
@@ -56,8 +55,85 @@
       </div>
       <div class="stage">
         <div class="lines"></div>
-        <print-cat aria-hidden="true"></print-cat>
-        <button class="bubble" data-go="ask"><span id="message">Hi, I’m Vouch.<br>How can I help?</span><i></i></button>
+<svg class="card-friend" viewBox="0 0 600 520" role="img" aria-label="A smiling Claim Card with a heart badge, waving hello">
+          <defs>
+            <linearGradient id="card-ink" x1="0" x2="1" y1="0" y2=".9">
+              <stop stop-color="#332060"/>
+              <stop offset=".52" stop-color="#6a195e"/>
+              <stop offset="1" stop-color="#c51e55"/>
+            </linearGradient>
+            <linearGradient id="chip" x2=".9" y2="1">
+              <stop stop-color="#ffe599"/><stop offset=".55" stop-color="#ffcb5e"/><stop offset="1" stop-color="#eda94d"/>
+            </linearGradient>
+            <clipPath id="face-cut"><rect x="108" y="110" width="380" height="243" rx="32"/></clipPath>
+            <g id="shoe">
+              <path d="M-20 0Q-28 15-61 19C-98 23-102 63-72 66H19Q39 66 34 40L26 0Z" fill="#f6b441"/>
+              <path d="M-89 47H34V56Q34 69 20 69H-68Q-90 69-89 47Z" fill="#fffbef"/>
+              <path d="M-42 16l9 11m5-15 10 12M-73 32l10-4" fill="none" stroke="#fff7dc" stroke-width="6"/>
+            </g>
+            <g id="eye">
+              <ellipse rx="21" ry="34" fill="#fffaf0"/>
+              <ellipse cx="-4" cy="5" rx="12" ry="22" fill="#261433"/>
+              <circle cx="-8" cy="-5" r="5" fill="white"/>
+            </g>
+            <path id="glint" d="M0-21L5-5 21 0 5 5 0 21-5 5-21 0-5-5Z"/>
+          </defs>
+          <ellipse cx="295" cy="478" rx="205" ry="14" fill="#5a2842" opacity=".1"/>
+          <g fill="#eda73b" class="glints">
+            <use href="#glint" x="112" y="62"/>
+            <use href="#glint" transform="translate(70 107) scale(.5)"/>
+            <use href="#glint" transform="translate(507 337) scale(.8)"/>
+            <use href="#glint" transform="translate(540 306) scale(.43)"/>
+          </g>
+          <g stroke="#301b3b" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+            <path d="M226 325Q243 381 201 419M348 322Q344 380 380 419" stroke-width="25" fill="none"/>
+            <use href="#shoe" transform="translate(199 406)"/>
+            <use href="#shoe" transform="translate(381 406) scale(-1 1)"/>
+            <g class="card-body">
+              <path d="M146 254Q48 271 82 345" fill="none" stroke-width="22"/>
+              <g transform="translate(80 334) rotate(-20)">
+                <path d="M-19 9Q-44 45-15 65Q-8 70-1 64Q11 71 19 60Q29 59 29 46L28 31Q48 29 32 9Q21-5-19 9Z" fill="#fffaf1"/>
+                <path d="M-1 64L-6 43M19 60L14 43"/>
+                <rect x="-25" y="-8" width="51" height="21" rx="10" fill="#fffaf1"/>
+              </g>
+              <g class="wave">
+                <path d="M449 221Q533 252 534 148" fill="none" stroke-width="22"/>
+                <g transform="translate(532 142) rotate(10)" fill="#fffaf1">
+                  <path d="M-23 6Q-49-12-56-36Q-58-54-43-49L-28-38L-40-78Q-44-100-27-95Q-19-92-12-63L-12-101Q-9-120 6-112Q13-108 11-66L22-94Q34-111 44-97Q48-90 34-54L50-70Q64-81 70-65Q71-58 53-37Q43-9 22 6Z"/>
+                  <path d="M-27-37Q8-46 14-19" fill="none"/>
+                  <rect x="-28" y="0" width="57" height="21" rx="10"/>
+                </g>
+              </g>
+              <g transform="rotate(-7 300 240)">
+                <rect x="102" y="119" width="380" height="243" rx="32" fill="#44163d"/>
+                <rect x="108" y="110" width="380" height="243" rx="32" fill="url(#card-ink)"/>
+                <g clip-path="url(#face-cut)" fill="none" stroke="#ffe2e8" opacity=".18" stroke-width="1.6">
+                  <circle cx="501" cy="98" r="106"/><circle cx="501" cy="98" r="136"/><circle cx="501" cy="98" r="166"/>
+                  <path d="M88 286Q247 304 330 387M88 302Q217 311 300 387"/>
+                </g>
+                <g stroke="none">
+                  <text x="137" y="156" fill="#fffaf3" font-family="Arial,sans-serif" font-weight="bold" font-size="28" letter-spacing="-1">Claim Card</text>
+                  <use href="#eye" x="245" y="231" class="eye"/>
+                  <use href="#eye" x="351" y="231" class="eye"/>
+                  <ellipse cx="203" cy="267" rx="20" ry="9" fill="#fe8c99" opacity=".78"/>
+                  <ellipse cx="393" cy="267" rx="20" ry="9" fill="#fe8c99" opacity=".78"/>
+                  <path d="M275 269Q298 299 321 269" fill="none" stroke="#fffaf0" stroke-width="8"/>
+                  <path d="M438 149C416 125 393 155 438 180C483 155 460 125 438 149Z" fill="#ffcf67"/>
+                  <rect x="136" y="185" width="53" height="40" rx="8" fill="url(#chip)"/>
+                  <path d="M136 199h16v12h-16m53-12h-15v12h15m-31-26v11l-6 3m14-14v11l8 3m-22 12 6 3v11m16-14-8 3v11" stroke="#b07936" stroke-width="1.5" fill="none"/>
+                  <g fill="#fff4d5">
+                    <rect x="140" y="317" width="41" height="6" rx="3"/>
+                    <rect x="193" y="317" width="41" height="6" rx="3"/>
+                    <rect x="246" y="317" width="41" height="6" rx="3"/>
+                  </g>
+                  <rect x="411" y="278" width="51" height="51" rx="11" fill="#fff9ef"/>
+                  <path d="M423 303l10 10 17-20" fill="none" stroke="#88194f" stroke-width="6"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <button class="bubble" data-go="ask" aria-label="Ask Vouch about your claim"><span id="message">I’m your<br>Claim Card!</span><i></i></button>
       </div>
       <button class="scroll" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
     </section>
@@ -72,13 +148,13 @@
           <article>
             <small>01 / At issue</small>
             <h3>Keep your Claim Card.</h3>
-            <p>The insurer verifies the nominee, and the bank confirms the account holder. The card records the cover, account and consent choices.</p>
+            <p>When you buy cover, the insurer checks your nominee’s identity and the bank confirms their account. Your card explains what’s covered, what can stop payment and when a decision is due.</p>
             <button data-go="card">See my card ↗</button>
           </article>
           <article>
             <small>02 / Filing</small>
             <h3>Send one certificate.</h3>
-            <p>In this demo, a signed sample starts the claim. The insurer matches it to the records already on file. Hospital records are checked only with consent.</p>
+            <p>In the proposal, a family could submit proof online or at a branch. Here, a signed sample opens a prefilled file. Hospital records are checked only with consent.</p>
             <button data-go="start">Try a sample claim ↗</button>
           </article>
           <article>

@@ -43,10 +43,10 @@ function show(title, html, view = 'standard') {
 }
 
 function summary() {
-  return `<section class="ticket">
+  return `<section class="ticket cover-card">
     <div class="ticket-head">
       <small>Life cover · ${card.policy}</small>
-      <span class="serial-bars" aria-hidden="true"></span>
+      <span class="gold-chip" aria-hidden="true"></span>
     </div>
     <h3>${money(card.amount)}</h3>
     ${row('Insured', card.insured)}
@@ -68,13 +68,17 @@ function openCard() {
     </label>
     ${summary()}
     <details>
-      <summary>Terms & consent at issue</summary>
+      <summary>Coverage, exclusions &amp; deadlines</summary>
+      <h3>What’s covered?</h3>
+      <p>Death during active cover from ${date(card.sold)} until ${date(card.ends)}. The verified nominee receives the benefit after officer approval.</p>
+      <h3>What could stop payment?</h3>
+      <p>Death outside the coverage period is excluded. Unpaid premiums, missing disclosures or a listed exclusion can affect a real policy. This demo checks the coverage dates and flags possible non-disclosure within three years.</p>
+      <h3>When is a decision due?</h3>
+      <p>The demo allows 15 days from filing, or 45 days with investigation. A field check applies above ${money(card.threshold)}. Late interest is estimated from filing at the sample bank rate of ${card.bankRate}% plus two percentage points.</p>
+      <h3>Verified at issue</h3>
       ${row('Nominee relation', card.relationship)}
       ${row('Penny-drop verification', 'Matched')}
       ${row('e-Insurance account', card.policy)}
-      <p>Death during active cover from ${date(card.sold)} until ${date(card.ends)} pays the nominee after verification and approval. Events outside cover are excluded. Invalid evidence cannot be submitted.</p>
-      <p>Section 45 demo rule: possible non-disclosure is reviewed within three years. Above ${money(card.threshold)}, field investigation is required.</p>
-      <p>The clock runs from filing. Allow 15 days, or 45 with investigation. If late, estimated interest runs from filing at the sample bank rate of ${card.bankRate}% plus 2 percentage points.</p>
       <p>Hospital consent for verifying this claim was ${card.consent ? 'granted' : 'withheld'} at issue. The verified payout account cannot be edited here.</p>
     </details>
     ${card.filed ? button('track', 'Track claim') + link('confirm', 'Reset this demo') : button('start', 'Start a claim')}
@@ -208,7 +212,7 @@ function track() {
 function update(result) {
   card = result
   $('#start').textContent = signedIn() && card.filed ? 'View my claim' : 'Start a claim'
-  $('#message').innerHTML = signedIn() && card.filed ? 'Claim update<br>' + card.status : 'Hi, I’m Vouch.<br>How can I help?'
+  $('#message').innerHTML = signedIn() && card.filed ? 'Claim update<br>' + card.status : 'I’m your<br>Claim Card!'
 }
 
 async function refreshTracking() {

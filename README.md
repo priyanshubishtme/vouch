@@ -90,7 +90,7 @@ Investigation requires signed findings before a separate decision. The deadline 
 - `claims.js` signs and verifies sample certificates, controls state changes, estimates interest and issues simulated receipts.
 - `records.js` checks fictional policy, KYC, underwriting and bank records. It skips the hospital lookup when consent is absent.
 - `assistant.js` uses a local TF-IDF nearest-neighbour intent classifier. It selects answers populated from the active claim. Its supported topics are proof, timing, amount, investigation, privacy, bank, status and late interest. It can misclassify unfamiliar questions. It has no authority to change the file.
-- `public/` contains the responsive UI, a canvas-rendered kitten and a six-step illustrated claim walkthrough. Reduced motion follows the browser preference.
+- `public/` contains the responsive UI, an animated Claim Card mascot, a canvas-rendered kitten in Ask Vouch and a six-step illustrated claim walkthrough. Reduced motion follows the browser preference.
 
 The default database is `demo.sqlite`. Set `VOUCH_DB` to change the path or use `:memory:` for a temporary demo. `PORT` overrides 4177. Session cookies expire after seven days. Stored demo rows remain until the database is cleared.
 
@@ -105,7 +105,7 @@ node tests/layout.js
 
 Unit and HTTP tests cover the signature, policy match, consent, nomination, payout, investigation, interest, assistant and session boundaries. The browser script runs desktop, mobile and tablet flows against a separate in-memory server.
 
-The layout suite checks eight viewport sizes, the interactive kitten, motion preferences, scrolling and the single-page print layout.
+The layout suite checks eight viewport sizes, the Claim Card mascot and chat, motion preferences, scrolling and the single-page print layout.
 
 ## Scope
 

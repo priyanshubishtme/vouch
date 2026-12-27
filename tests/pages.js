@@ -34,7 +34,7 @@ async function exercise(width, height, scenario) {
     if (message.type() === 'error') console.error(message.text())
   })
   await page.goto(url, { waitUntil: 'networkidle' })
-  await page.waitForSelector('print-cat canvas')
+  await page.waitForSelector('.card-friend')
   await page.click('#home [data-go=tour]:visible')
   await page.waitForSelector('.scene svg')
   assert.equal(await page.locator('.tour button').count(), 0)
