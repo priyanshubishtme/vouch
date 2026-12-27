@@ -29,13 +29,16 @@
       <header>
         <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
         <span class="sbi"><strong>SBI Life</strong><span>IdeationX 3.0<br>Concept demo</span></span>
-        <nav>
+        <button id="account" data-go="account">Sign in</button>
+        <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation">
+          <span></span><span></span><span></span>
+        </button>
+        <nav id="navigation" aria-label="Main">
           <a href="#guide">How it works</a>
           <button data-go="access">Demo access</button>
           <button data-go="track">Track claim</button>
           <a href="/officer">Officer desk</a>
           <button data-go="card">My Claim Card ↗</button>
-          <button class="mobile-tour" data-go="tour">▶ Walkthrough</button>
         </nav>
       </header>
       <div class="intro">
@@ -49,6 +52,7 @@
           <button data-go="ask">Ask Vouch <svg><use href="#arrow"/></svg></button>
         </div>
         <div class="facts">1 document <i></i> Human review <i></i> Simulated payout</div>
+        <button class="mobile-tour" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
       </div>
       <div class="stage">
         <div class="lines"></div>

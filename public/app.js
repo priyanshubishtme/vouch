@@ -1,4 +1,5 @@
 import { walkthrough, access } from './walkthrough.js'
+import { customerLogin, profile, signedIn } from './account.js'
 import { assistant, query, silence } from './assistant-ui.js'
 import { saleForm, printCard } from './sale.js'
 
@@ -85,13 +86,18 @@ function openCard() {
 function start() {
   if (card.filed) return track()
   show('Start a claim', `
-    <p>${card.insured} · Policy ${card.policy}</p>
-    <h3>One signed death certificate</h3>
-    <p>Use our sample or upload its downloaded JSON file. Only fictional certificates from this demo are supported.</p>
-    <div class="ticket">
+    <p>Submit the signed sample below or upload its downloaded JSON file. Please use fictional records only.</p>
+    <div class="ticket certificate">
       <div class="ticket-head"><small>Demo registry</small><span class="serial-bars"></span></div>
-      ${row('Certificate', 'DC-' + card.policy)}
-      ${row('Name', card.insured)}
+      <h3>Death certificate</h3>
+      ${row('Insured', card.insured)}
+      ${row('Certificate ID', 'DC-' + card.policy)}
+      <div class="seal">
+        <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="19" cy="19" r="16"/><path d="M11 19l6 6 11-12"/>
+        </svg>
+        Digitally signed sample
+      </div>
       ${link('download', 'Download sample ↓')}
     </div>
     ${button('submit', 'Submit sample certificate →')}
@@ -201,8 +207,8 @@ function track() {
 
 function update(result) {
   card = result
-  $('#start').textContent = card.filed ? 'View my claim' : 'Start a claim'
-  $('#message').innerHTML = card.filed ? 'Claim update<br>' + card.status : 'Hi, I’m Vouch.<br>How can I help?'
+  $('#start').textContent = signedIn() && card.filed ? 'View my claim' : 'Start a claim'
+  $('#message').innerHTML = signedIn() && card.filed ? 'Claim update<br>' + card.status : 'Hi, I’m Vouch.<br>How can I help?'
 }
 
 async function refreshTracking() {
@@ -224,7 +230,16 @@ document.addEventListener('visibilitychange', refreshTracking)
 modal.addEventListener('close', silence)
 
 async function go(action, data) {
+  if (['start', 'track', 'account', 'card'].includes(action) && !signedIn()) {
+    return customerLogin(show, () => run(async () => {
+      update(await api('load'))
+      return go(action)
+    }))
+  }
   switch (action) {
+    case 'account':
+      update(await api('load'))
+      return profile(show, card)
     case 'tour': return walkthrough(show)
     case 'access': return access(show)
     case 'sale': return show('Issue a Claim Card', saleForm())

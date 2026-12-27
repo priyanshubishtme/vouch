@@ -45,7 +45,7 @@ export function access(show) {
     <div class="access">
       <p>Independent concept for SBI Life IdeationX 3.0. All records and payments are fictional.</p>
       <h3>01 / File as the nominee</h3>
-      <p>Open My Claim Card to choose a standard, recent or high-value policy. Start a claim, submit the sample and keep the VC reference.</p>
+      <p>Choose a policy below. Sign in with the sample account and use the on-screen demo code. Submit the signed sample from Start a claim and keep the VC reference.</p>
       <button class="secondary" data-go="card">Choose a policy ↗</button>
       <h3>02 / Review as the officer</h3>
       <p>${hosted
@@ -77,10 +77,11 @@ export function walkthrough(show) {
   const pause = dialog.querySelector('#pause')
   const lifetime = new AbortController()
   const options = { signal: lifetime.signal }
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let playing = !reduced
+  let playing = false
   let current = 0
   let timer
+  let remaining = 11500
+  let started
   function stop() {
     clearTimeout(timer)
     lifetime.abort()
@@ -96,7 +97,10 @@ export function walkthrough(show) {
     clearTimeout(timer)
     pause.textContent = playing ? 'Ⅱ Pause' : current === 5 ? '↺ Replay' : '▶ Play'
     tour.classList.toggle('playing', playing)
-    if (playing) timer = setTimeout(() => render(current + 1), 11500)
+    if (playing) {
+      started = performance.now()
+      timer = setTimeout(() => render(current + 1), remaining)
+    }
   }
 
   function render(index) {
@@ -104,6 +108,8 @@ export function walkthrough(show) {
     const item = steps[current]
     const last = current === steps.length - 1
     if (last) playing = false
+    remaining = 11500
+    tour.dataset.step = current + 1
     previous.disabled = !current
     forward.textContent = last ? 'Try demo →' : 'Next →'
     tour.querySelector('.scene').innerHTML = figures[current]
@@ -112,7 +118,8 @@ export function walkthrough(show) {
       <h3>${item.title}</h3>
       <p>${item.text}</p>
       <p class="note">${item.note}</p>
-      <div class="segments">${steps.map((_, i) => `<i class="${i <= current ? 'filled' : ''}"></i>`).join('')}</div>`
+      <div class="segments">${steps.map((_, i) => `<i class="${i < current || last ? 'filled' : i === current ? 'playing-step' : ''}"></i>`).join('')}</div>`
+    dialog.scrollTop = 0
     schedule()
   }
 
@@ -122,15 +129,13 @@ export function walkthrough(show) {
     render(current + 1)
   }
   pause.onclick = () => {
+    if (playing) remaining = Math.max(0, remaining - performance.now() + started)
     playing = !playing
     if (playing && current === steps.length - 1) render(0)
     else schedule()
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      playing = false
-      schedule()
-    }
+    if (document.hidden && playing) pause.click()
   }, options)
   dialog.addEventListener('keydown', event => {
     if (event.key === 'ArrowRight') render(current + 1)

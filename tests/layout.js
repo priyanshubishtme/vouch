@@ -33,7 +33,23 @@ async function checkWidth(page, width, height) {
   await page.waitForSelector('.question')
   assert.match(await page.innerText('.answer'), /25,00,000/)
   await page.keyboard.press('Escape')
+  if (width <= 1100) {
+    assert.equal(await page.locator('nav').isVisible(), false)
+    await page.click('#menu')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.getAttribute('#menu', 'aria-expanded'), 'false')
+    await page.click('#menu')
+    for (const item of await page.locator('nav > *').all()) {
+      const target = await item.boundingBox()
+      assert.ok(target.height >= 44 && target.x >= 0 && target.x + target.width <= width)
+    }
+  }
   await page.click('nav [data-go=card]')
+  if (await page.locator('#identify').isVisible()) {
+    await page.click('#identify button')
+    await page.click('#fill-code')
+    await page.click('#verify button')
+  }
   await page.waitForSelector('.ticket')
   assert.ok(await page.locator('dialog').evaluate(d => d.scrollWidth <= d.clientWidth))
   await page.keyboard.press('Escape')

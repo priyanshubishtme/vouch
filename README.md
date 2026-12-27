@@ -8,7 +8,19 @@ An independent life insurance claim concept for SBI Life IdeationX 3.0 using fic
 
 [Open Vouch on GitHub Pages](https://priyanshubishtme.github.io/vouch/)
 
-Choose **Watch walkthrough** for six illustrated scenes. Use Pause, Back, Next or the arrow keys. Visitors with reduced motion enabled can advance each scene manually.
+Choose **Watch walkthrough** for six illustrated scenes. It opens paused. Select Play to advance automatically, or use Back, Next and the arrow keys. Closing the tour stops playback.
+
+### Customer sign-in
+
+Select **Sign in** or **Start a claim**. The demo uses a fictional customer ID for Meera Sharma.
+
+1. Select **Get demo code**.
+2. Select **Use this code** or enter the six digits displayed on screen.
+3. Select **Sign in**. If you started from a claim, the certificate opens automatically.
+
+This is a role simulation. No SMS leaves the browser, and no real identity is authenticated. **Account → Sign out** ends the customer role in that tab and keeps the sample claims available for another demonstration.
+
+On smaller screens, open the menu beside Sign in to find the Claim Card, tracking, officer desk and role guide.
 
 **Demo access** explains how to try both roles.
 
@@ -36,6 +48,7 @@ Run the same two browser scenarios against the deployed site with the command be
 
 ```sh
 node tests/pages.js https://priyanshubishtme.github.io/vouch/
+node tests/tour.js https://priyanshubishtme.github.io/vouch/
 ```
 
 ## Run locally

@@ -47,7 +47,11 @@ try {
     }
     await page.goto('http://127.0.0.1:' + port, { waitUntil: 'networkidle' })
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
+    if (width <= 1100) await click('#menu')
     await click('header [data-go=card]')
+    await click('#identify button')
+    await click('#fill-code')
+    await click('#verify button')
     if (scenario !== 'standard') {
       await page.selectOption('#scenario', scenario)
       await check(scenario === 'large' ? '214788303' : '214788302')

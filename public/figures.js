@@ -89,7 +89,7 @@ const certificate = scene(`
     ${text(32, 53, 'Death certificate', 18)}
     ${text(32, 83, 'Arjun Sharma')}
     ${path('M32 104H169M32 121H181M32 138H125M32 210H142')}
-    ${group('translate(35 165)', signature)}
+    ${group('translate(35 165)', signature, 'handwriting')}
     ${text(32, 233, 'Signed copy', 14)}`)}
   ${plant}
   ${group('translate(365 207)', `
@@ -97,7 +97,7 @@ const certificate = scene(`
     ${circle(0, 0, 68, blue)}
     ${circle(0, 0, 54, paper)}
     ${path('M-42-7Q-38-34-10-42')}
-    ${tick(0, 0)}`, 'float')}`, 330, '#e7e6f2')
+    ${tick(0, 0)}`, 'lens')}`, 330, '#e7e6f2')
 
 const folder = scene(`
   ${path('M93 317V129Q93 114 108 114H208L237 139H404V317Z', '#e9b569')}

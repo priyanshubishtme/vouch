@@ -8,7 +8,7 @@ await writeFile(join(out, '.nojekyll'), '')
 for (const name of [
   'index.html', 'officer.html', 'style.css', 'theme.css', 'desk.css',
   'workspace.css', 'officer.css', 'walkthrough.js', 'studio.js',
-  'app.js', 'assistant-ui.js', 'officer.js', 'sale.js', 'figures.js'
+  'app.js', 'assistant-ui.js', 'officer.js', 'sale.js', 'figures.js', 'account.js'
 ]) {
   const source = await readFile(join('public', name), 'utf8')
   const relative = source
