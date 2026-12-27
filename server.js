@@ -2,7 +2,8 @@ import { createServer } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { issue, file, review, interest, certificate } from './claims.js'
+import { issue, file, interest, certificate } from './claims.js'
+import { desk } from './officer.js'
 import { answer } from './assistant.js'
 import { preparePolicy } from './issuance.js'
 
@@ -24,6 +25,11 @@ if (!keys) {
 const get = db.prepare('SELECT state FROM sessions WHERE id = ?')
 const save = db.prepare('INSERT OR REPLACE INTO sessions VALUES (?, ?)')
 const assets = new Map([
+  ['/officer', ['text/html', 'public/officer.html']],
+  ['/officer.js', ['text/javascript', 'public/officer.js']],
+  ['/officer.css', ['text/css', 'public/officer.css']],
+  ['/assistant-ui.js', ['text/javascript', 'public/assistant-ui.js']],
+  ['/workspace.css', ['text/css', 'public/workspace.css']],
   ['/studio.js', ['text/javascript', 'public/studio.js']],
   ['/desk.css', ['text/css', 'public/desk.css']],
   ['/', ['text/html', 'public/index.html']],
@@ -52,6 +58,13 @@ function dispatch(input, session, res) {
   if (!stored) res.setHeader('Set-Cookie', 'vouch=' + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=604800')
   const cases = stored ? JSON.parse(stored.state) : { current: 'standard' }
   const { action, scenario } = input
+  if (action === 'review') throw Object.assign(Error('Officer sign-in required.'), { status: 403 })
+  if (action === 'lookup') {
+    const match = ['standard', 'large', 'recent', 'custom'].find(key =>
+      cases[key]?.reference && cases[key].reference === String(input.reference).trim().toUpperCase())
+    if (!match) throw Error('No matching claim in this browser. Check your reference.')
+    cases.current = match
+  }
   if (action === 'switch') {
     if (!['standard', 'recent', 'large'].includes(scenario) && !(scenario === 'custom' && cases.custom))
       throw Error('Unknown policy.')
@@ -65,12 +78,13 @@ function dispatch(input, session, res) {
   }
   const name = cases.current
   let card = cases[name] ?? issue(name)
-  if (!['load', 'switch', 'issue'].includes(action) && input.policy !== card.policy)
+  if (!['load', 'lookup', 'switch', 'issue'].includes(action) && input.policy !== card.policy)
     throw Error('Policy changed. Reload the page.')
   switch (action) {
     case 'issue':
     case 'switch':
     case 'load':
+    case 'lookup':
       break
     case 'reset':
       card = name === 'custom' ? cases.original : issue(name)
@@ -80,9 +94,6 @@ function dispatch(input, session, res) {
     case 'submit':
       card = file(card, input.document, keys.pub)
       break
-    case 'review':
-      card = review(card, input)
-      break
     case 'ask':
       return { reply: answer(card, String(input.question).slice(0, 300)) }
     default:
@@ -90,21 +101,29 @@ function dispatch(input, session, res) {
   }
   cases[name] = card
   save.run(id, JSON.stringify(cases))
-  return { ...card, interest: interest(card), hasCustom: Boolean(cases.custom) }
+  const filedClaims = ['standard', 'recent', 'large', 'custom'].flatMap(key => {
+    const entry = cases[key]
+    return entry?.reference ? [{ reference: entry.reference, status: entry.status, policy: entry.policy }] : []
+  })
+  return { ...card, interest: interest(card), hasCustom: Boolean(cases.custom), filedClaims }
 }
 
 const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
-  if (req.url === '/api') {
+  if (req.url === '/api' || req.url === '/desk') {
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('Cache-Control', 'no-store')
     try {
       const input = await bodyOf(req)
+      if (req.url === '/desk') {
+        res.end(JSON.stringify(desk(db, input, req, res)))
+        return
+      }
       const session = req.headers.cookie?.match(/(?:^|; )vouch=([a-f0-9-]+)/)?.[1]
       res.end(JSON.stringify(dispatch(input, session, res)))
     } catch (error) {
-      res.writeHead(400)
+      res.writeHead(error.status || 400)
       res.end(JSON.stringify({ error: error.constructor === Error ? error.message : 'Invalid input.' }))
     }
     return

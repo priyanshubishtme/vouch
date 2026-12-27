@@ -5,7 +5,7 @@ import { once } from 'node:events'
 
 const port = 37172
 const server = spawn(process.execPath, ['server.js'], {
-  env: { ...process.env, PORT: String(port), VOUCH_DB: ':memory:', HOST: '127.0.0.1' }
+  env: { ...process.env, PORT: String(port), VOUCH_DB: ':memory:', HOST: '127.0.0.1', VOUCH_OFFICER_PASSWORD: 'demo-test' }
 })
 let browser
 try {
@@ -18,10 +18,27 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     const click = selector => page.locator(selector).first().click()
     const check = text => page.getByText(text, { exact: false }).first().waitFor()
+    const desk = await browser.newPage({ viewport: { width, height } })
+    desk.setDefaultTimeout(5000)
+    desk.on('pageerror', error => errors.push(error.message))
+    await desk.goto('http://127.0.0.1:' + port + '/officer')
+    await desk.fill('[name=id]', 'AR-01')
+    await desk.fill('[name=password]', 'demo-test')
+    await desk.click('#login button')
+    await desk.waitForSelector('#files')
+    const openFile = async () => {
+      const reference = await page.locator('#reference').innerText()
+      await desk.click('[data-action=refresh]')
+      await desk.click('[data-open="' + reference + '"]')
+      await desk.waitForSelector('#review')
+    }
     const sign = async decision => {
-      await page.fill('textarea', 'Demo evidence reviewed and confirmed')
-      await page.fill('[name=signature]', 'Asha Rao')
-      await click('[value=' + decision + ']')
+      await desk.fill('textarea', 'Demo evidence reviewed and confirmed')
+      await desk.fill('[name=signature]', 'Asha Rao')
+      await desk.check('.verify input')
+      await desk.click('[value=' + decision + ']')
+      await desk.waitForSelector('[value=' + decision + ']', { state: 'detached' })
+      await click('[data-go=refresh]')
     }
     await page.goto('http://127.0.0.1:' + port, { waitUntil: 'networkidle' })
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
@@ -49,12 +66,11 @@ try {
       await click('[data-go=submit]')
     }
     await check(scenario === 'standard' ? '15-day deadline' : '45-day deadline')
-    await click('dialog [data-go=officer]')
+    await openFile()
     if (scenario !== 'standard') {
-      assert.equal(await page.locator('[value=pay]').count(), 0)
+      assert.equal(await desk.locator('[value=pay]').count(), 0)
       await sign('resolve')
       await check('Investigation completed')
-      await click('dialog [data-go=officer]')
     }
     await sign('pay')
     await check('UPI-DEMO')
@@ -80,7 +96,7 @@ try {
       await click('dialog [data-go=start]')
       await click('[data-go=submit]')
       await check('No records requested')
-      await click('dialog [data-go=officer]')
+      await openFile()
       await sign('decline')
       await check('Officer declined claim')
       await click('dialog [data-go=card]')
@@ -91,6 +107,9 @@ try {
     }
     assert.deepEqual(errors, [])
     console.log('Passed', scenario, width, height)
+    await desk.click('#logout')
+    await desk.waitForSelector('#login')
+    await desk.close()
     await page.close()
   }
 } finally {
