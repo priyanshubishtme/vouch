@@ -19,14 +19,14 @@ p { color: #55534e; line-height: 1.65; margin: 6px 0 }
 .scan {
   margin-top: 30px;
   height: 90px;
-  background: repeating-linear-gradient(#111 0 1px,transparent 1px 7px);
+  background: repeating-linear-gradient(#969d99 0 1px,transparent 1px 7px);
   clip-path: polygon(0 0,100% 0,65% 100%,0 100%);
   animation: enter .6s ease;
 }
 #login, aside {
-  background: white;
-  border: 1px solid;
-  box-shadow: 5px 5px;
+  background: var(--panel);
+  border: 1px solid #959e9a;
+  box-shadow: 4px 4px #aab4af;
   padding: clamp(18px,2.3vw,36px);
   animation: enter .3s ease-out;
 }
@@ -67,7 +67,7 @@ li { margin-top: 12px }
   border-bottom: 1px solid var(--rule);
   animation: enter .22s ease-out;
 }
-.file:hover { background: white; text-decoration: none }
+.file:hover { background: var(--panel); text-decoration: none }
 .file strong { font-size: 17px }
 #files { border-top: 2px solid }
 .empty { padding: 45px 0 }
@@ -80,7 +80,7 @@ aside { position: sticky; top: 18px }
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  background: black;
+  background: var(--deep);
   color: white;
   padding: 14px 24px;
   width: min(460px,90%);
