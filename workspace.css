@@ -1,24 +1,24 @@
 @media screen {
   dialog {
-    border: 1px solid #aaa9a4;
+    border: 1px solid var(--rule);
     border-radius: 16px;
     box-shadow: 0 22px 100px #15131030;
     background: var(--panel);
     scrollbar-width: thin;
   }
   dialog::backdrop {
-    background: #18181740;
+    background: #112c5066;
     backdrop-filter: blur(8px);
   }
   dialog .bar {
     background: var(--panel);
     color: var(--ink);
     padding: 8px 12px 8px 26px;
-    border-bottom: 1px solid #deded9;
+    border-bottom: 1px solid var(--rule);
   }
   #close {
     border-radius: 50%;
-    background: #eeede9;
+    background: var(--mist);
     width: 34px;
     height: 34px;
     font: 23px Arial,sans-serif;
@@ -27,7 +27,7 @@
   dialog article { animation: enterView .3s ease-out }
   dialog .primary, dialog input, dialog select, .upload { border-radius: 7px }
   dialog .primary:hover { transform: none; box-shadow: none; background: var(--deep) }
-  dialog .ticket { box-shadow: none; border-radius: 10px; border-color: #c8c7c1 }
+  dialog .ticket { box-shadow: none; border-radius: 10px; border-color: var(--rule) }
   dialog article p, dialog article label, .answer span, .question {
     font-family: "Segoe UI", system-ui, sans-serif;
     font-size: 15px;
@@ -78,7 +78,7 @@
     border-radius: 9px;
     background: var(--mist);
     font-size: 12px;
-    color: #565550;
+    color: var(--quiet);
   }
   .context strong, .context button { color: var(--ink); font-size: 13px }
   .conversation {
@@ -99,13 +99,13 @@
     animation: breathe 5s ease-in-out infinite;
   }
   .welcome h3 { margin: 12px 0 0; font-size: 24px }
-  .welcome p { margin: 6px 0 20px; font-size: 14px; color: #625f59 }
+  .welcome p { margin: 6px 0 20px; font-size: 14px; color: var(--quiet) }
   .prompts { display: grid; gap: 7px }
   .prompts button {
     font-size: 13px;
     text-align: left;
     justify-content: space-between;
-    border: 1px solid #dad9d4;
+    border: 1px solid var(--rule);
     border-radius: 9px;
     padding: 12px 15px;
     background: var(--panel);
@@ -135,9 +135,9 @@
     min-width: 0;
   }
   .composer { padding: 6px 20px 20px }
-  #dictation { font-size: 11px; color: #605f59; margin: 0 4px 9px }
+  #dictation { font-size: 11px; color: var(--quiet); margin: 0 4px 9px }
   #chat {
-    border: 1px solid #cccac3;
+    border: 1px solid var(--rule);
     box-shadow: 0 3px 12px #16141008;
     border-radius: 14px;
     background: var(--panel);

@@ -1,13 +1,13 @@
 @font-face { font-family: Mono; src: url(./mono.woff2); font-display: swap }
 :root {
-  --paper: #f2f0eb;
-  --ink: #383c3e;
-  --quiet: #53595a;
-  --rule: #cccfc9;
-  --action: #425657;
-  --panel: #f9f8f4;
-  --mist: #e7ece8;
-  --deep: #393e40;
+  --paper: #f6f7fa;
+  --ink: #1e3555;
+  --quiet: #455b76;
+  --rule: #cbd6e4;
+  --action: #245292;
+  --panel: #fcfdff;
+  --mist: #e9f0fa;
+  --deep: #172d4a;
   --side: max(6vw, (100vw - 1500px)/2);
   scroll-behavior: smooth;
 }
@@ -83,13 +83,14 @@ pixel-type svg { width: 100%; height: auto; display: block }
   color: var(--panel);
   padding: 13px 29px;
   border: 1px solid var(--action);
-  border-radius: 2px;
+  border-radius: 6px;
+  box-shadow: inset 0 1px #ffffff26, 0 5px 14px #153a761a;
   transition: box-shadow .2s, transform .2s;
 }
 .primary:hover {
   text-decoration: none;
   transform: translateY(-2px);
-  box-shadow: 0 4px 10px #37434124;
+  box-shadow: 0 4px 10px #1639772c;
 }
 .actions svg { transition: transform .2s }
 .actions button:hover svg { transform: translateX(5px) }
