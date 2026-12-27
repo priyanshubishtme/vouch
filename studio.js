@@ -1,8 +1,11 @@
+import { figures } from './figures.js'
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const clamp = value => Math.max(0, Math.min(1, value))
 
 // Each glyph is seven rows of six bits. Draw a single crisp outline per line.
 const letters = {
+  F: [63, 48, 48, 62, 48, 48, 48],
   L: [48, 48, 48, 48, 48, 48, 63],
   M: [51, 63, 63, 51, 51, 51, 51],
   R: [62, 51, 51, 62, 60, 54, 51],
@@ -68,8 +71,19 @@ const stage = document.querySelector('.stage')
 const lines = document.querySelector('.lines')
 const illustration = document.querySelector('claim-print')
 const chapters = [...document.querySelectorAll('.steps article')]
+chapters.forEach((chapter, index) => {
+  const figure = document.createElement('div')
+  figure.className = 'chapter-art'
+  figure.setAttribute('aria-hidden', 'true')
+  figure.innerHTML = figures[[0, 1, 4][index]]
+  chapter.prepend(figure)
+  const rail = document.createElement('button')
+  rail.textContent = ['01  Cover', '02  Filing', '03  Decision'][index]
+  rail.onclick = () => chapter.scrollIntoView({ block: 'center' })
+  document.querySelector('.chapters').append(rail)
+})
 
-// Broken rules echo the scan lines in the cat. Repeat the same irregular
+// Repeat the same irregular scan line
 // pattern on every visit, including when the viewport is resized.
 for (let i = 0; i < 52; i++) {
   const line = document.createElement('i')
@@ -88,6 +102,9 @@ function position() {
   const active = chapters.findLastIndex(item => item.getBoundingClientRect().top < innerHeight * .58)
   const page = Math.max(active, 0)
   illustration.dataset.page = page
+  document.querySelectorAll('.chapters button').forEach((button, i) => {
+    button.setAttribute('aria-current', i === page ? 'step' : 'false')
+  })
   document.querySelector('.sticky small').textContent = '0' + (page + 1) + ' / 03 · How it works'
   chapters.forEach((chapter, index) => chapter.classList.toggle('active', index === active))
 }

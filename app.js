@@ -50,6 +50,7 @@ function summary() {
       <span class="gold-chip" aria-hidden="true"></span>
     </div>
     <h3>${money(card.amount)}</h3>
+    <div class="period">${date(card.sold)} – ${date(card.ends)}</div>
     ${row('Insured', card.insured)}
     ${row('Nominee', card.nominee)}
     ${row('Verified account', card.account)}
@@ -59,16 +60,16 @@ function summary() {
 
 function openCard() {
   show('My Claim Card', `
-    <label>Select policy
+    <label class="policy-select">Select policy
       <select id="scenario">
-        <option value="standard">214788301 · Standard cover</option>
-        <option value="recent">214788302 · Recently issued</option>
-        <option value="large">214788303 · High-value cover</option>
+        <option value="standard">Standard · 214788301</option>
+        <option value="recent">Recent · 214788302</option>
+        <option value="large">High value · 214788303</option>
         ${card.hasCustom ? '<option value="custom">Newly issued cover</option>' : ''}
       </select>
     </label>
     ${summary()}
-    <details>
+    <details class="policy-terms">
       <summary>Coverage, exclusions &amp; deadlines</summary>
       <h3>What’s covered?</h3>
       <p>Death during active cover from ${date(card.sold)} until ${date(card.ends)}. The verified nominee receives the benefit after officer approval.</p>
@@ -84,7 +85,7 @@ function openCard() {
     </details>
     ${card.filed ? button('track', 'Track claim') + link('confirm', 'Reset claim') : button('start', 'Start a claim')}
     ${link('print', 'Print card')}
-    ${card.hasCustom ? '' : link('sale', 'Issue a new policy')}`)
+    ${card.hasCustom ? '' : link('sale', 'Issue a new policy')}`, 'policy')
   $('#scenario').value = card.scenario
 }
 
@@ -116,6 +117,7 @@ async function start() {
       ${row('Verified account', card.account)}
       ${row('Hospital records', card.consent ? 'Consent granted' : 'No access')}
     </details>
+    ${link('agreement', 'Review filing agreement')}
     ${button('submit', 'Submit certificate →')}
     <label class="upload">↑ Upload and submit a signed file (.json)<input type="file" accept=".json" id="upload"></label>
     ${link('card', 'View terms or change policy')}`)
@@ -133,7 +135,7 @@ function agreement() {
     ${saved
       ? '<p class="identity">Acknowledged on ' + date(saved) + '</p>'
       : '<label class="choice"><input id="agree" type="checkbox"> I have reviewed these details.</label><button id="save-agreement" class="primary" disabled>Save acknowledgement</button>'}
-    <button data-go="access" class="secondary">← Claim services</button>`)
+    <button data-go="start" class="secondary">← Return to filing</button>`)
   if (!saved) {
     $('#agree').onchange = e => { $('#save-agreement').disabled = !e.target.checked }
     $('#save-agreement').onclick = () => {
@@ -236,7 +238,7 @@ function track() {
     ${row('Filed', date(card.filed))}
     ${row(card.days + '-day deadline', date(card.due))}
     ${row('Estimated late interest', money(card.interest))}
-    ${!card.closed ? link('access', 'Claim services') : ''}
+    ${!card.closed ? link('access', 'Help centre') : ''}
     ${activity()}
     ${checks()}
     ${lookup()}
@@ -279,7 +281,7 @@ async function go(action, data) {
       update(await api('load'))
       return profile(show, card)
     case 'tour': return walkthrough(show)
-    case 'access': return access(show, card)
+    case 'access': return access(show)
     case 'documents': return documents(show)
     case 'faq': return faq(show)
     case 'agreement': return agreement()
@@ -378,20 +380,30 @@ modal.onsubmit = event => {
 // Share that request instead of dropping the first interaction.
 const initial = go('load').catch(() => {})
 
-// Offer the story once per tab without interrupting a task already in progress.
-const tourKey = 'vouch:welcome:2'
-if (!sessionStorage.getItem(tourKey) && !signedIn() && !location.hash) {
+// A deliberate reload replays the story, including on bookmarked sections.
+const tourKey = 'lifeclaim:welcome'
+const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'
+const signedOut = sessionStorage.getItem('lifeclaim:signout')
+sessionStorage.removeItem('lifeclaim:signout')
+if ((!signedOut && reloaded) || (!sessionStorage.getItem(tourKey) && !signedIn() && (!location.hash || location.hash === '#home'))) {
   const controller = new AbortController()
-  function dismissWelcome() {
+  let timer
+  function cancelWelcome() {
     controller.abort()
     clearTimeout(timer)
     sessionStorage.setItem(tourKey, 'seen')
   }
-  const timer = setTimeout(() => {
-    dismissWelcome()
-    if (!modal.open && !busy && !document.hidden) walkthrough(show)
-  }, 1600)
-  for (const type of ['pointerdown', 'keydown', 'scroll']) {
-    window.addEventListener(type, dismissWelcome, { signal: controller.signal, passive: true })
+  function scheduleWelcome() {
+    clearTimeout(timer)
+    if (document.hidden) return
+    timer = setTimeout(() => {
+      cancelWelcome()
+      if (!modal.open && !busy) walkthrough(show)
+    }, 1300)
   }
+  for (const type of ['pointerdown', 'keydown', 'wheel']) {
+    window.addEventListener(type, cancelWelcome, { signal: controller.signal, passive: true })
+  }
+  document.addEventListener('visibilitychange', scheduleWelcome, { signal: controller.signal })
+  scheduleWelcome()
 }
