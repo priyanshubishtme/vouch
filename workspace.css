@@ -1,0 +1,222 @@
+@media screen {
+  dialog {
+    border: 1px solid #aaa9a4;
+    border-radius: 16px;
+    box-shadow: 0 22px 100px #15131030;
+    background: #fcfbf8;
+    scrollbar-width: thin;
+  }
+  dialog::backdrop {
+    background: #18181740;
+    backdrop-filter: blur(8px);
+  }
+  dialog .bar {
+    background: #fcfbf8;
+    color: #161616;
+    padding: 8px 12px 8px 26px;
+    border-bottom: 1px solid #deded9;
+  }
+  #close {
+    border-radius: 50%;
+    background: #eeede9;
+    width: 34px;
+    height: 34px;
+    font: 23px Arial,sans-serif;
+  }
+  #close:hover { color: white; background: #151515 }
+  dialog article { animation: enterView .3s ease-out }
+  dialog .primary, dialog input, dialog select, .upload { border-radius: 7px }
+  dialog .primary:hover { transform: none; box-shadow: none; background: #323232 }
+  dialog .ticket { box-shadow: none; border-radius: 10px; border-color: #c8c7c1 }
+  dialog article p, dialog article label, .answer span, .question {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  dialog[data-view=assistant] {
+    padding: 0;
+    width: min(490px, 96vw);
+    height: min(760px,95dvh);
+    max-height: 96dvh;
+    margin: auto 2vw auto auto;
+    animation: drawer .33s cubic-bezier(.2,.75,.22,1);
+    overflow: hidden;
+  }
+  dialog[open][data-view=assistant] {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-view=assistant] .bar {
+    margin: 0;
+    border: none;
+    font-size: 0;
+    padding: 18px 20px 12px 24px;
+    gap: 0;
+  }
+  [data-view=assistant] .bar svg { width: 32px; height: 28px }
+  [data-view=assistant] article {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+  }
+  [data-view=assistant] h2 {
+    font-size: 23px;
+    position: absolute;
+    top: 21px;
+    left: 68px;
+    z-index: 2;
+    margin: 0;
+  }
+  [data-view=assistant] [role=alert]:not(:empty) { margin: 0 20px 16px }
+  .context {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 3px 22px 0;
+    padding: 12px 16px;
+    border-radius: 9px;
+    background: #efeee9;
+    font-size: 12px;
+    color: #565550;
+  }
+  .context strong, .context button { color: #191918; font-size: 13px }
+  .conversation {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    gap: 18px;
+    margin: 0;
+    overscroll-behavior: contain;
+  }
+  .welcome { margin: auto 0; text-align: center }
+  .portrait {
+    width: 114px;
+    margin: auto;
+    animation: breathe 5s ease-in-out infinite;
+  }
+  .welcome h3 { margin: 12px 0 0; font-size: 24px }
+  .welcome p { margin: 6px 0 20px; font-size: 14px; color: #625f59 }
+  .prompts { display: grid; gap: 7px }
+  .prompts button {
+    font-size: 13px;
+    text-align: left;
+    justify-content: space-between;
+    border: 1px solid #dad9d4;
+    border-radius: 9px;
+    padding: 12px 15px;
+    background: white;
+    animation: enterView .35s both;
+    transition: border-color .2s, transform .2s;
+  }
+  .prompts button:nth-child(2) { animation-delay: .06s }
+  .prompts button:nth-child(3) { animation-delay: .12s }
+  .prompts button:hover { border-color: black; transform: translateX(2px); text-decoration: none }
+  .question {
+    max-width: 84%;
+    align-self: end;
+    background: #171714;
+    padding: 11px 16px;
+    border-radius: 16px 16px 3px 16px;
+    width: fit-content;
+    margin-left: auto;
+  }
+  .answer { align-items: start; animation: enterView .25s both }
+  .answer svg { width: 22px; margin-top: 9px }
+  .answer span {
+    box-shadow: none;
+    border: none;
+    border-radius: 3px 16px 16px;
+    background: #eeede8;
+    padding: 11px 16px;
+    min-width: 0;
+  }
+  .composer { padding: 6px 20px 20px }
+  #dictation { font-size: 11px; color: #605f59; margin: 0 4px 9px }
+  #chat {
+    border: 1px solid #cccac3;
+    box-shadow: 0 3px 12px #16141008;
+    border-radius: 14px;
+    background: white;
+    align-items: center;
+    padding: 7px;
+    gap: 5px;
+    margin: 0;
+  }
+  #chat:focus-within { border-color: #161616 }
+  #chat input { outline: none; background: none; border: 0; font: 16px "Segoe UI",sans-serif }
+  #chat button { flex: none; width: 40px; height: 40px; border-radius: 10px }
+  #chat button[type=submit] { background: black; color: white }
+  #chat button[type=submit] svg { transform: rotate(-90deg) }
+  #mic svg { width: 22px; height: 22px }
+  #mic:hover { background: #eeede8 }
+  #mic[aria-pressed=true] { background: #ffe6df; color: #ae3219; animation: listen 1s infinite }
+  .typing { display: flex; gap: 5px; margin: 18px 0 }
+  .typing i { width: 6px; height: 6px; background: #222; animation: dot .7s infinite alternate }
+  .typing i:nth-child(2) { animation-delay: .12s }
+  .typing i:nth-child(3) { animation-delay: .24s }
+  .progress .marked { animation: advance .4s both }
+  .progress li:nth-child(2) { animation-delay: .08s }
+  .progress li:nth-child(3) { animation-delay: .16s }
+  .progress li:nth-child(4) { animation-delay: .24s }
+  .next {
+    border-radius: 10px;
+    background: #eeede8;
+    padding: 16px;
+    margin: 12px 0;
+  }
+  .next p { margin: 4px 0 0 }
+  .lookup { padding: 14px 0; border-top: 1px solid var(--rule) }
+  #lookup { display: flex; gap: 8px; align-items: center }
+  #lookup input { margin: 0; min-width: 0 }
+  #lookup button { width: auto; white-space: nowrap; margin: 0; padding: 12px 16px }
+  .other { width: 100%; justify-content: space-between; text-align: left; font-size: 12px }
+  .log li { animation: enterView .28s ease-out both }
+  .checks details[open] p { animation: enterView .22s }
+  .actions button:hover svg { animation: point .7s ease infinite alternate }
+}
+@keyframes enterView {
+  from { opacity: 0; transform: translateY(7px) }
+}
+@keyframes drawer {
+  from { opacity: 0; transform: translateX(46px) }
+}
+@keyframes point {
+  to { transform: translateX(9px) }
+}
+@keyframes advance {
+  from { clip-path: inset(0 100% 0 0) }
+  to { clip-path: inset(0) }
+}
+@keyframes dot {
+  to { transform: translateY(4px); opacity: .35 }
+}
+@keyframes breathe {
+  50% { transform: translateY(-5px) }
+}
+@keyframes listen {
+  50% { box-shadow: 0 0 0 5px #ffe6df99 }
+}
+@media screen and (max-width: 600px) {
+  dialog[data-view=assistant] {
+    width: 100vw;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+    animation-name: enterView;
+  }
+  .context { margin-inline: 14px }
+  .conversation { padding: 16px }
+  .composer { padding: 8px 14px max(16px,env(safe-area-inset-bottom)) }
+  .portrait { width: 94px }
+  dialog:not([data-view=assistant]) .bar { padding-left: 16px }
+}
+@media screen and (max-height: 690px) {
+  .portrait { display: none }
+  .welcome p { margin-bottom: 12px }
+  .conversation { padding-block: 8px }
+  .prompts button { padding: 9px 12px }
+}

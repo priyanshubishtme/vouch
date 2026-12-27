@@ -1,0 +1,99 @@
+[hidden] { display: none }
+body { font-size: 14px }
+header, main { width: min(1100px,90vw); margin: auto }
+header { border-bottom: 1px solid var(--rule); gap: 24px }
+header .brand { margin-right: auto }
+main { padding: 6vh 0 90px }
+h1 { font-size: clamp(32px,4vw,60px); line-height: 1; letter-spacing: -.07em; margin: 18px 0 32px }
+h2 { font-size: 32px }
+h3 { font-size: 21px }
+p { color: #55534e; line-height: 1.65; margin: 6px 0 }
+.login, .columns {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  align-items: start;
+  gap: 6vw;
+}
+.login { align-items: center; min-height: 62vh }
+.login p { max-width: 44ch }
+.scan {
+  margin-top: 30px;
+  height: 90px;
+  background: repeating-linear-gradient(#111 0 1px,transparent 1px 7px);
+  clip-path: polygon(0 0,100% 0,65% 100%,0 100%);
+  animation: enter .6s ease;
+}
+#login, aside {
+  background: white;
+  border: 1px solid;
+  box-shadow: 5px 5px;
+  padding: clamp(18px,2.3vw,36px);
+  animation: enter .3s ease-out;
+}
+@keyframes enter {
+  from { transform: translateY(12px); opacity: 0 }
+}
+#login h2, aside h3 { margin-top: 0 }
+label { display: block; margin: 18px 0 }
+input, textarea {
+  margin-top: 6px;
+  width: 100%;
+  background: #fafaf8;
+  padding: 13px;
+  border: 1px solid #aaa;
+  border-radius: 0;
+}
+input:focus, textarea:focus { outline: 2px solid; outline-offset: 1px }
+textarea { min-height: 104px; resize: vertical }
+.primary, [value=decline] { width: 100% }
+.primary { padding-inline: 8px }
+.verify { display: flex; align-items: start; gap: 10px; font-size: 13px }
+.verify input { width: 16px; flex: none; height: 16px; margin-top: 2px; accent-color: black }
+#login details { margin-top: 20px; font-size: 13px }
+summary { cursor: pointer; text-decoration: underline; text-underline-offset: 4px }
+li { margin-top: 12px }
+.pair, .tools { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.tools { margin-top: 38px; gap: 16px; flex-wrap: wrap; padding-bottom: 14px }
+.tools button { padding: 9px 6px; border-bottom: 2px solid transparent }
+.tools [aria-pressed=true] { border-color: currentColor; font-weight: bold }
+#search { width: min(100%,300px); margin: 0 0 0 auto }
+.file {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  align-items: center;
+  text-align: left;
+  padding: 23px 12px;
+  border-bottom: 1px solid var(--rule);
+  animation: enter .22s ease-out;
+}
+.file:hover { background: white; text-decoration: none }
+.file strong { font-size: 17px }
+#files { border-top: 2px solid }
+.empty { padding: 45px 0 }
+.entry { border-top: 1px solid var(--rule); padding: 14px 0; overflow-wrap: anywhere }
+.entry small { font-size: 11px }
+aside { position: sticky; top: 18px }
+#review { margin-top: 22px; padding-top: 18px; border-top: 1px dashed }
+[role=alert]:not(:empty) {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: black;
+  color: white;
+  padding: 14px 24px;
+  width: min(460px,90%);
+}
+@media (max-width: 800px) {
+  .login, .columns { grid-template-columns: 1fr }
+  .scan { display: none }
+  .file { grid-template-columns: 1fr 1fr; font-size: 12px; padding: 16px 0 }
+  .file span:nth-child(even) { text-align: right }
+  header { gap: 12px; font-size: 12px; flex-wrap: wrap }
+  .tools { gap: 8px; font-size: 12px }
+  #search { width: 100% }
+  .pair { flex-wrap: wrap }
+  aside { position: static }
+  input, textarea { font-size: 16px }
+}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-preview>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f2ef">
+  <title>Vouch — Life insurance claims</title>
+  <link rel="preload" href="./mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./kitten.png" as="image">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./desk.css">
+  <link rel="stylesheet" href="./workspace.css">
+  <link rel="stylesheet" href="./theme.css">
+  <script type="module" src="./studio.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#start">Skip to claim</a>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="cat" viewBox="0 0 22 18">
+      <path fill="currentColor" fill-rule="evenodd" d="M2 0h2v2h2v2h2v1h6V4h2V2h2V0h2v8h2v7h-2v2h-3v1H5v-1H2v-2H0V8h2zM5 9v4h2V9zm10 0v4h2V9zm-6 4v1h1v1h2v-1h1v-1z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 16 16">
+      <path d="M0 7h12L7 2h3l6 6-6 6H7l5-5H0z" fill="currentColor"/>
+    </symbol>
+  </svg>
+  <main>
+    <section id="home">
+      <header>
+        <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
+        <span class="sbi"><strong>SBI Life</strong><span>IdeationX 3.0<br>Concept demo</span></span>
+        <nav>
+          <a href="#guide">How it works</a>
+          <button data-go="access">Demo access</button>
+          <button data-go="track">Track claim</button>
+          <a href="./officer.html">Officer desk</a>
+          <button data-go="card">My Claim Card ↗</button>
+          <button class="mobile-tour" data-go="tour">▶ Walkthrough</button>
+        </nav>
+      </header>
+      <div class="intro">
+        <h1 aria-label="Vouch AI Agent">
+          <pixel-type>VOUCH</pixel-type>
+          <pixel-type>AI AGENT</pixel-type>
+        </h1>
+        <p>See how a family could file a life insurance claim with one certificate and follow each check.</p>
+        <div class="actions">
+          <button class="primary" data-go="start" id="start">Start a claim</button>
+          <button data-go="ask">Ask Vouch <svg><use href="#arrow"/></svg></button>
+        </div>
+        <div class="facts">1 document <i></i> Human review <i></i> Simulated payout</div>
+      </div>
+      <div class="stage">
+        <div class="lines"></div>
+        <print-cat aria-hidden="true"></print-cat>
+        <button class="bubble" data-go="ask"><span id="message">Hi, I’m Vouch.<br>How can I help?</span><i></i></button>
+      </div>
+      <button class="scroll" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
+    </section>
+    <section id="guide">
+      <div class="spread">
+        <div class="sticky">
+          <small>01 / 03 · How it works</small>
+          <h2>Inside a claim</h2>
+          <claim-print aria-hidden="true"></claim-print>
+        </div>
+        <div class="steps">
+          <article>
+            <small>01 / At issue</small>
+            <h3>Keep your Claim Card.</h3>
+            <p>The insurer verifies the nominee, and the bank confirms the account holder. The card records the cover, account and consent choices.</p>
+            <button data-go="card">See my card ↗</button>
+          </article>
+          <article>
+            <small>02 / Filing</small>
+            <h3>Send one certificate.</h3>
+            <p>In this demo, a signed sample starts the claim. The insurer matches it to the records already on file. Hospital records are checked only with consent.</p>
+            <button data-go="start">Try a sample claim ↗</button>
+          </article>
+          <article>
+            <small>03 / Decision</small>
+            <h3>Follow each check.</h3>
+            <p>A claims officer signs the decision. The demo allows 15 days for a clean claim or 45 days for an investigation. Approval sends a simulated payout to the verified nominee.</p>
+            <button data-go="track">Track claim ↗</button>
+            <button data-go="tour">Watch walkthrough ▶</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
+    <span>Independent SBI Life IdeationX concept · No live bank access or payments</span>
+    <a href="#home">Back to top ↑</a>
+  </footer>
+  <dialog aria-labelledby="title">
+    <div class="bar">
+      <svg><use href="#cat"/></svg>Vouch / Concept demo
+      <button id="close" aria-label="Close">×</button>
+    </div>
+    <article></article>
+    <div role="alert"></div>
+  </dialog>
+  <noscript>Please enable JavaScript to open the Claim Card demo.</noscript>
+</body>
+</html>
