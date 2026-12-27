@@ -59,7 +59,10 @@ export function access(show) {
     </div>`, 'access')
 }
 
+let disposeTour
+
 export function walkthrough(show) {
+  disposeTour?.()
   show('Claim walkthrough', `
     <section class="tour">
       <div class="scene"></div>
@@ -86,12 +89,17 @@ export function walkthrough(show) {
     clearTimeout(timer)
     lifetime.abort()
     observer.disconnect()
+    disposeTour = null
   }
+  disposeTour = stop
   const observer = new MutationObserver(() => {
     if (!tour.isConnected) stop()
   })
   observer.observe(dialog.querySelector('article'), { childList: true })
-  dialog.addEventListener('close', stop, options)
+  // Native close events are queued. A visitor may reopen the dialog first.
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) stop()
+  }, options)
 
   function schedule() {
     clearTimeout(timer)
