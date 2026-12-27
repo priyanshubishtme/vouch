@@ -24,11 +24,13 @@ if (!keys) {
 const get = db.prepare('SELECT state FROM sessions WHERE id = ?')
 const save = db.prepare('INSERT OR REPLACE INTO sessions VALUES (?, ?)')
 const assets = new Map([
+  ['/studio.js', ['text/javascript', 'public/studio.js']],
+  ['/desk.css', ['text/css', 'public/desk.css']],
   ['/', ['text/html', 'public/index.html']],
   ['/style.css', ['text/css', 'public/style.css']],
   ['/app.js', ['text/javascript', 'public/app.js']],
   ['/sale.js', ['text/javascript', 'public/sale.js']],
-  ['/valley.png', ['image/png', 'public/valley.png']],
+  ['/kitten.png', ['image/png', 'public/kitten.png']],
   ['/pixel.woff2', ['font/woff2', 'node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2']],
   ['/mono.woff2', ['font/woff2', 'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2']],
   ['/sans.woff2', ['font/woff2', 'node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2']]
@@ -128,3 +130,4 @@ const port = Number(process.env.PORT || 4177)
 server.listen(port, process.env.HOST || '127.0.0.1', () => {
   console.log('Vouch listening on port', server.address().port)
 })
+

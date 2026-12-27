@@ -1,0 +1,89 @@
+body:has(dialog[open]) { overflow: hidden }
+dialog {
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid;
+  width: min(570px,94vw);
+  max-height: 90svh;
+  padding: 0 30px 28px;
+  box-shadow: 8px 8px var(--ink);
+  overscroll-behavior: contain;
+  font-size: 14px;
+}
+dialog[open] { animation: slide .24s ease-out }
+@keyframes slide {
+  from { opacity: 0; transform: translateY(22px) }
+}
+dialog::backdrop { background: #16151170; backdrop-filter: blur(5px) grayscale(1) }
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -30px;
+  padding-left: 22px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+}
+.bar svg { width: 24px; height: 23px }
+#close { margin-left: auto; font-size: 25px; width: 48px; height: 45px }
+#close:hover { background: var(--paper); color: var(--ink); text-decoration: none }
+dialog h2 { font-size: 34px; margin: 26px 0 20px }
+dialog h3 { font-size: 20px; margin: 24px 0 12px }
+dialog p { margin: 10px 0; line-height: 1.55; color: #353532 }
+dialog .primary { display: flex; width: 100%; margin: 20px 0 6px; font-weight: bold }
+.secondary {
+  padding: 8px 0 3px;
+  border-bottom: 1px solid;
+  margin: 8px 14px 4px 0;
+  font-size: 13px;
+}
+.secondary:hover { text-decoration: none; border-bottom-style: dashed }
+.row {
+  padding: 10px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.row strong { text-align: right }
+.panel {
+  background: #fcfcfa;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.panel small { display: block; margin-bottom: 6px }
+.panel h3 { margin: 6px 0 10px }
+.panel .row:last-child { border-bottom: 0; padding-bottom: 0 }
+.panel p:last-child { margin-bottom: 0 }
+summary { cursor: pointer; padding: 6px 0; font-weight: bold }
+label { display: block; margin: 16px 0 }
+input, select, textarea {
+  width: 100%;
+  border: 1px solid;
+  border-radius: 0;
+  background: white;
+  margin-top: 6px;
+  padding: 12px;
+}
+textarea { resize: vertical; min-height: 94px }
+.choice { display: flex; align-items: start; gap: 10px }
+.choice input { width: 17px; height: 17px; flex: none; accent-color: black; margin-top: 2px }
+[role=alert]:not(:empty) {
+  background: #fff;
+  padding: 14px;
+  border-left: 4px solid;
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  dialog { padding: 0 16px 22px; font-size: 13px; box-shadow: 4px 4px }
+  .bar { margin: 0 -16px; padding-left: 16px }
+  dialog h2 { font-size: 28px }
+  .panel { padding: 14px }
+  .primary { padding: 13px 12px }
+  input, textarea { font-size: 16px }
+}

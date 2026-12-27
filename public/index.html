@@ -3,85 +3,97 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050f32">
+  <meta name="theme-color" content="#f3f2ef">
   <title>Vouch — Life insurance claims</title>
-  <link rel="preload" href="/pixel.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/kitten.png" as="image">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/desk.css">
+  <script type="module" src="/studio.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <div class="sky" aria-hidden="true">
-    <i></i><i></i><i></i>
-    <div id="glow"></div>
-  </div>
-  <header>
-    <a href="/" class="brand">
-      <svg viewBox="0 0 16 15" aria-hidden="true">
-        <path fill="#ffad52" d="M0 3h2V1h4v1h1v1h2V2h1V1h4v2h2v5h-2v2h-2v2h-2v2H9v1H7v-1H6v-2H4v-2H2V8H0z"/>
-        <path fill="#ffe08b" d="M0 2h2V0h4v1h1v1h2V1h1V0h4v2h2v4h-2v2h-2v2h-2v2H9v1H7v-1H6v-2H4V8H2V6H0z"/>
-        <path fill="#fff" d="M2 2h3v1H3v2H2z"/>
-      </svg>Vouch
-    </a>
-    <nav>
-      <button data-go="guide">How it works</button>
-      <button data-go="track">Track claim</button>
-      <button data-go="officer">Officer desk</button>
-    </nav>
-    <button class="outline" data-go="card">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-        <rect x="2" y="5" width="20" height="14" rx="2"/>
-        <path d="M2 10h20M6 15h4"/>
-      </svg>My Claim Card
-    </button>
-  </header>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="cat" viewBox="0 0 22 18">
+      <path fill="currentColor" fill-rule="evenodd" d="M2 0h2v2h2v2h2v1h6V4h2V2h2V0h2v8h2v7h-2v2h-3v1H5v-1H2v-2H0V8h2zM5 9v4h2V9zm10 0v4h2V9zm-6 4v1h1v1h2v-1h1v-1z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 16 16">
+      <path d="M0 7h12L7 2h3l6 6-6 6H7l5-5H0z" fill="currentColor"/>
+    </symbol>
+  </svg>
   <main>
-    <section>
-      <div class="tag"><span></span> Life insurance claims</div>
-      <h1>One proof.<br><em>One claim.</em></h1>
-      <p>Submit a death certificate. Vouch collects the records for a claims officer to review.</p>
-      <div class="actions">
-        <button class="primary" data-go="start" id="start">Start a claim <b>→</b></button>
-        <button data-go="track" class="secondary">Track claim <b>›</b></button>
+    <section id="home">
+      <header>
+        <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
+        <nav>
+          <a href="#guide">How it works</a>
+          <button data-go="track">Track claim</button>
+          <button data-go="officer">Officer desk</button>
+          <button data-go="card">My Claim Card ↗</button>
+        </nav>
+      </header>
+      <div class="intro">
+        <h1 aria-label="Vouch AI Agent">
+          <pixel-type>VOUCH</pixel-type>
+          <pixel-type>AI AGENT</pixel-type>
+        </h1>
+        <p>One certificate is all you need. Vouch gathers the records for your life insurance claim.</p>
+        <div class="actions">
+          <button class="primary" data-go="start" id="start">Start a claim</button>
+          <button data-go="ask">Ask Vouch <svg><use href="#arrow"/></svg></button>
+        </div>
+        <div class="facts">1 document <i></i> 15-day target <i></i> Human review</div>
+      </div>
+      <div class="stage">
+        <div class="lines"></div>
+        <print-cat aria-hidden="true"></print-cat>
+        <button class="bubble" data-go="ask"><span id="message">Hi, I’m Vouch.<br>How can I help?</span><i></i></button>
+      </div>
+      <a class="scroll" href="#guide"><svg><use href="#arrow"/></svg> Scroll to explore</a>
+    </section>
+    <section id="guide">
+      <div class="spread">
+        <div class="sticky">
+          <small>01 — 03 / How it works</small>
+          <h2>Inside a claim</h2>
+          <claim-print aria-hidden="true"></claim-print>
+        </div>
+        <div class="steps">
+          <article>
+            <small>01 / At issue</small>
+            <h3>Keep your Claim Card.</h3>
+            <p>When your policy begins, the insurer checks the nominee and bank account. Your card keeps those details and the terms together.</p>
+            <button data-go="card">See my card ↗</button>
+          </article>
+          <article>
+            <small>02 / Filing</small>
+            <h3>Send one certificate.</h3>
+            <p>Vouch checks the signed death certificate and pulls the records already on file. Hospital records are checked only with consent.</p>
+            <button data-go="start">Try a sample claim ↗</button>
+          </article>
+          <article>
+            <small>03 / Decision</small>
+            <h3>Follow each check.</h3>
+            <p>A claims officer signs the decision. The demo allows 15 days for a clean claim or 45 days for an investigation. Approval sends a simulated payout to the verified nominee.</p>
+            <button data-go="track">Track claim ↗</button>
+          </article>
+        </div>
       </div>
     </section>
-    <button class="ask" data-go="ask"><span>✦</span> Ask Vouch AI</button>
   </main>
   <footer>
-    <button data-go="guide">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="#f2be78" d="M4 2h12v2h2v2h2v16H4z"/>
-        <path fill="#fff2cb" d="M4 2h11v5h5v13H4z"/>
-        <path fill="#987553" d="M7 7h5v2H7zm0 4h10v2H7zm0 4h6v2H7z"/>
-        <path fill="#ff8f82" d="M15 16h5v7l-3-2-2 2z"/>
-      </svg>
-      <span><strong>One document</strong>Signed death certificate</span>
-    </button>
-    <button data-go="guide">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="#68a0f7" d="M2 5h5V3h4V1h2v2h4v2h5v9h-2v3h-2v2h-3v2h-2v2h-2v-2H9v-2H6v-2H4v-3H2z"/>
-        <path fill="#a9e6ff" d="M2 5h5V3h4V1h2v2h4v2h5v2h-6V5H8v2H4v7H2z"/>
-        <path fill="white" d="M7 11h2v2h2v-2h2V9h2V7h2v4h-2v2h-2v2h-2v2H9v-2H7z"/>
-      </svg>
-      <span><strong>Verified by Vouch</strong>Records checked securely</span>
-    </button>
-    <button data-go="guide">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="#67c9a1" d="M1 6h22v14H1z"/>
-        <path fill="#acf6bb" d="M1 4h22v13H1z"/>
-        <path fill="#368b77" d="M3 6h18v9H3z"/>
-        <path fill="#acf6bb" d="M5 8h14v5H5z"/>
-        <path fill="#ffbc58" d="M10 7h5v2h2v5h-2v2h-5v-2H8V9h2z"/>
-        <path fill="#fff292" d="M10 7h5v2h-5v5H8V9h2z"/>
-      </svg>
-      <span><strong>Officer-approved payout</strong>To the verified nominee</span>
-    </button>
+    <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
+    <span>Demo only · Fictional records and payments</span>
+    <a href="#home">Back to top ↑</a>
   </footer>
   <dialog aria-labelledby="title">
-    <div class="bar"><small>Vouch / Sandbox</small><button id="close" aria-label="Close">×</button></div>
+    <div class="bar">
+      <svg><use href="#cat"/></svg>Vouch / Demo
+      <button id="close" aria-label="Close">×</button>
+    </div>
     <article></article>
     <div role="alert"></div>
   </dialog>
   <noscript>Please enable JavaScript to open the Claim Card demo.</noscript>
 </body>
 </html>
-

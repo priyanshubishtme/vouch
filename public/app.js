@@ -2,7 +2,7 @@ import { saleForm, printCard } from './sale.js'
 
 const $ = selector => document.querySelector(selector)
 const modal = $('dialog')
-const content = $('article')
+const content = $('dialog article')
 const alertBox = $('[role=alert]')
 const money = n => '₹' + n.toLocaleString('en-IN')
 const date = n => new Date(n).toLocaleDateString('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })
@@ -186,7 +186,8 @@ async function go(action, data) {
   }
   card = await api(action, data)
   chat = []
-  $('#start').innerHTML = (card.filed ? 'View my claim' : 'Start a claim') + ' <b>→</b>'
+  $('#start').textContent = card.filed ? 'View my claim' : 'Start a claim'
+  $('#message').innerHTML = card.filed ? 'Claim update<br>' + card.status : 'Hi, I’m Vouch.<br>How can I help?'
   if (['switch', 'reset', 'issue'].includes(action)) openCard()
   if (action === 'review' || action === 'submit') track()
 }
@@ -230,8 +231,5 @@ modal.onsubmit = event => {
   if (event.target.id === 'sale') return run(() => go('issue', fields))
   run(() => event.target.id === 'chat' ? query(fields.question) :
     go('review', { ...fields, decision: event.submitter.value }))
-}
-window.onpointermove = event => {
-  $('#glow').style.transform = `translate(${event.pageX - 190}px,${event.pageY - 190}px)`
 }
 run(() => {})
