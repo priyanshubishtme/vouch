@@ -63,10 +63,10 @@ class PrintCat extends HTMLElement {
         const density = clamp((shade - .045) * 1.85) * (.18 + light * .82)
         const stripe = clamp((density - edge) * 7 + .35)
         const ink = clamp(stripe * .46 + shade * .95 + Math.max(0, shade - .55))
-        const tone = 251 - ink * 215
+        const tone = 250 - ink * 200
         data[index] = tone
-        data[index + 1] = tone + ink * 33
-        data[index + 2] = tone + ink * 75
+        data[index + 1] = tone + ink * 2
+        data[index + 2] = tone + ink * 3
         data[index + 3] = 255 * clamp((shade - .01) * 10)
       }
     }

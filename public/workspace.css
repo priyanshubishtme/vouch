@@ -7,7 +7,7 @@
     scrollbar-width: thin;
   }
   dialog::backdrop {
-    background: #112c5066;
+    background: #24211d66;
     backdrop-filter: blur(8px);
   }
   dialog .bar {
