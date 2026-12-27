@@ -353,7 +353,7 @@ nav [data-go=card] { border-bottom: 1px solid; padding: 3px 0 }
 }
 .segments.suspended .playing-step::before { animation-play-state: paused }
 .sbi b { color: var(--action) }
-.portrait print-cat { display: block }
+
 .card-friend { overflow: visible }
 .card-friend .wave {
   transform-origin: 532px 142px;
@@ -406,3 +406,58 @@ nav [data-go=card] { border-bottom: 1px solid; padding: 3px 0 }
 @media print {
   dialog h3 { margin: 6px 0; font-size: 14px }
 }
+
+@media screen {
+  #navigation, #account, .actions, .scroll, .mobile-tour, dialog button { font-weight: 750 }
+  #navigation { font-size: 15px }
+  .intro p { font-size: clamp(17px,1.45vw,23px); line-height: 1.55; max-width: 43ch }
+  .facts { font-weight: 700; font-size: clamp(13px,1.05vw,17px) }
+  .actions { font-size: 17px }
+  #account, .primary, dialog .primary { border-radius: 12px }
+  .bubble { font-weight: 750; border-radius: 14px }
+  .bubble::after { border-radius: 0 }
+  dialog { font-size: 16px }
+  dialog h2, dialog h3, .intro p { letter-spacing: -.018em }
+  dialog .secondary { font-size: 15px }
+  dialog input, dialog select, #chat input { font-size: 16px }
+  dialog:not([data-view=assistant]) .bar { font-weight: 800; font-size: 15px }
+  .identity { border-radius: 16px }
+  .identity strong { font-size: 25px }
+  .access { display: grid; gap: 10px }
+  .access :is(button,a) {
+    display: grid;
+    text-align: left;
+    position: relative;
+    padding: 14px 32px 14px 16px;
+    background: white;
+    border: 1px solid #e6d8df;
+    border-radius: 14px;
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .access strong { font-size: 17px; color: var(--ink) }
+  .access :is(button,a)::after { content: '→'; position: absolute; right: 12px; top: 30%; color: var(--action); font-size: 20px }
+  .access :is(button,a):hover { background: var(--mist); text-decoration: none }
+  .question, .answer span { font-weight: 550 }
+  .prompts button { font-size: 15px }
+}
+@media (max-width: 760px) {
+  .intro p { font-size: 16px }
+  .facts { flex-wrap: wrap; font-size: clamp(11px,3vw,14px) }
+  .actions { font-size: 15px }
+  dialog:not([data-view=assistant]) .bar { font-size: 14px }
+  dialog .secondary { font-size: 14px }
+}
+
+.portrait svg { display: block; width: 100%; height: auto }
+.portrait .blink { transform-box: fill-box; transform-origin: center; animation: blinkCard 4s infinite }
+.reply-action { display: block; margin-top: 10px; color: var(--action); font-weight: 850 }
+.context, #dictation { font-size: 13px }
+.context strong, .context button { font-size: 15px }
+.context { background: linear-gradient(110deg, #f5e3ed, #fff2dc); gap: 8px }
+.question, .answer span { overflow-wrap: anywhere }
+.conversation { background: linear-gradient(180deg, transparent, #faf3f6 85%, transparent) }
+[data-view=assistant] .bar svg { color: var(--action) }
+.prompts button { background: white; border-color: #e5d9e0 }
+.prompts button:hover { border-color: var(--action); color: var(--action) }

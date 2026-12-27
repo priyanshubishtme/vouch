@@ -1,4 +1,10 @@
 @font-face { font-family: Mono; src: url(./mono.woff2); font-display: swap }
+@font-face {
+  font-family: Nunito;
+  src: url(./nunito.woff2) format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
 :root {
   --paper: #faf7f2;
   --ink: #2c2131;
@@ -16,7 +22,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 15px/1.5 Mono, monospace;
+  font: 500 16px/1.55 Nunito, sans-serif;
 }
 button, input, select, textarea { font: inherit; color: inherit }
 button, a {
@@ -52,7 +58,7 @@ header, footer {
   padding: 22px 0;
 }
 .brand {
-  font: bold 26px/1 Mono, monospace;
+  font: 900 26px/1 Nunito, sans-serif;
   letter-spacing: -2px;
   gap: 10px;
 }

@@ -3,7 +3,20 @@ import { money, interest } from './claim-core.js'
 // A small supervised text classifier. Each example is an utterance for one
 // intent. TF-IDF and nearest-neighbour retrieval keep responses local.
 const examples = {
+  coverage: [
+    'what is covered', 'who is insured', 'what does my policy cover',
+    'when does the cover expire', 'policy validity active dates', 'policy number'
+  ],
+  exclusions: [
+    'what could stop payment', 'exclusions', 'reasons for rejection',
+    'can my claim be denied', 'why was it rejected', 'unpaid premiums'
+  ],
+  card: [
+    'what is a claim card', 'how do i print my card',
+    'how does vouch work', 'help me', 'how to use this'
+  ],
   proof: [
+    'how to file a claim', 'submit certificate', 'how do i make a claim',
     'what documents do i need to upload',
     'which proof paperwork required file claim',
     'death certificate signature verification digilocker',
@@ -75,6 +88,17 @@ for (const [word, count] of weights) weights.set(word, Math.log(1 + corpus.lengt
 const norm = words => Math.sqrt(words.reduce((sum, word) => sum + (weights.get(word) ?? 4), 0))
 
 export function classify(question) {
+  const text = question.toLowerCase().trim()
+  if (/^(hi|hello|hey|help|namaste|good (morning|evening))[\s!,.?]*$/.test(text)) return 'hello'
+  if (/\b(receipt|transaction|utr|payment id|transfer reference)\b/.test(text)) return 'receipt'
+  if (/\b(reference|tracking number|claim (id|number)|vc-)\b/.test(text)) return 'reference'
+  if (/\b(exclusions?|excluded|not covered|stop payment|reject\w*|denied|premiums?)\b/.test(text)) return 'exclusions'
+  if (/\b(how much|amount|sum assured)\b/.test(text) && !/\b(time|interest|long)\b/.test(text)) return 'amount'
+  if (/\b(covered|coverage|insured|policy number|policy id|expire\w*|validity)\b/.test(text)) return 'coverage'
+  if (/\b(otp|login|sign in|log in|sign-in)\b/.test(text)) return 'signin'
+  if (/\b(track|status|progress|next step|what happens next)\b/.test(text)) return 'status'
+  if (/\b(when|how long|how many days|deadline|due date)\b/.test(text) && !/missed|late|overdue/.test(text)) return 'timeline'
+  if (/\b(nominee|beneficiary|bank account)\b/.test(text)) return 'bank'
   const query = tokenize(question)
   let best = 0.26
   let match
@@ -92,23 +116,38 @@ export function classify(question) {
 export function answer(card, question) {
   const pending = card.checks?.filter(check => check.result === 'Review').map(check => check.evidence)
   const next = {
-    Issued: 'Open your Claim Card and submit the signed demo death certificate.',
+    Issued: 'Choose Start a claim, review the death certificate and submit it.',
     Investigation: 'An officer must document the investigation before signing a decision.',
     'Officer review': 'The evidence is ready. Only the claims officer can decide.',
     Declined: 'See the signed reason in your activity log.',
     Paid: 'Your simulated transfer reference is ' + card.receipt?.transaction + '.'
   }
+  const latest = card.events?.at(-1)
   const answers = {
-    proof: 'Just one digitally signed death certificate. Use the demo registry sample on your card. No real documents are accepted.',
+    hello: 'Hello! I can walk you through a claim, check your cover or explain a decision. ' + next[card.status],
+    signin: 'Choose Sign in, request a code, then select Use this code and Sign in. The code appears on screen for five minutes.',
+    card: 'Your Claim Card connects your policy to a verified nominee and account. Open My Claim Card to check the terms or print a copy.',
+    coverage: 'Policy ' + card.policy + ' covers ' + card.insured + ' for death from ' + card.sold + ' until ' + card.ends + ' (exclusive). The benefit is ' + money(card.amount) + '.',
+    exclusions: card.status === 'Declined'
+      ? 'The officer declined this claim. ' + latest.reason
+      : 'Death outside the active cover period is excluded. Missing disclosures can trigger review. A failed signature check stops filing until a valid certificate is supplied.',
+    receipt: card.receipt
+      ? 'Simulated transfer ' + card.receipt.transaction + ' for ' + money(card.receipt.total) + ' to ' + card.receipt.account + '.'
+      : 'There is no payment receipt for this policy. ' + next[card.status],
+    reference: card.reference
+      ? 'Your claim reference is ' + card.reference + '. ' + next[card.status]
+      : 'A reference is created when you submit the certificate. No claim has been filed for this policy.',
+
+    proof: 'Just one digitally signed death certificate. Start a claim to review the prepared certificate or upload its signed JSON file. Only fictional records are accepted.',
     amount: 'The insured benefit is ' + money(card.amount) + '. Payment requires officer approval.',
-    timeline: card.due
+    timeline: card.closed ? card.status + '. ' + next[card.status] : card.due
       ? 'The ' + card.days + '-day deadline is ' + new Date(card.due).toISOString().slice(0, 10) + '. Investigation never restarts the clock.'
-      : 'From filing, this demo allows 15 days for clean claims and 45 for investigations.',
+      : 'From filing, allow 15 days for clean claims and 45 for investigations.',
     late: 'If overdue, this demo estimates simple interest from filing at the sample bank rate plus 2 percentage points. Current estimate ' + money(interest(card)) + '.',
     investigation: pending?.length
       ? pending.join('. ') + '. Check the activity log for any officer findings.'
-      : 'The demo checks possible non-disclosure within three years and requires field investigation above ' + money(card.threshold) + '.',
-    privacy: 'Policy, nomination, KYC, underwriting and bank details come from the demo policy. ' +
+      : 'The insurer checks possible non-disclosure within three years and requires field investigation above ' + money(card.threshold) + '.',
+    privacy: 'Policy, nomination, KYC, underwriting and bank details come from your policy. ' +
       (card.consent ? 'Hospital access was authorised for claim verification.' : 'Hospital access was withheld. Those records are skipped.'),
     bank: card.nominee + ' is the verified nominee. Payment is locked to ' + card.account + '.',
     status: card.status + '. ' + next[card.status]

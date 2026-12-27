@@ -4,28 +4,22 @@ const steps = [
   ['Bank & insurer', 'Verify the nominee', 'Arjun names Meera as his nominee. The bank confirms her account before the insurer issues the Claim Card.'],
   ['Family', 'File one certificate', 'Meera submits a signed death certificate. Vouch checks the signature, name and date against the policy.'],
   ['Insurer', 'Gather the records', 'Vouch assembles the policy, identity and bank records. Hospital records require consent. Meera receives a tracking reference.'],
-  ['Investigation', 'Keep one deadline', 'The demo allows 15 days for a clean claim or 45 for an investigation. Both start on the filing date.'],
+  ['Investigation', 'Keep one deadline', 'The review window is 15 days for a clean claim or 45 for an investigation. Both start on the filing date.'],
   ['Claims officer', 'Sign the decision', 'Asha reviews the evidence and signs her reason for approval or decline. Only the officer can decide.'],
   ['Bank & nominee', 'Track the outcome', 'Meera sees the signed decision in Track claim. Approval adds a receipt for a simulated transfer to her verified account.']
 ]
 
-export function access(show) {
-  const hosted = document.documentElement.hasAttribute('data-preview')
-  show('Demo access', `
+export function access(show, card) {
+  show('Claim services', `
     <div class="access">
-      <p>Independent concept for SBI Life IdeationX 3.0. All records and payments are fictional.</p>
-      <h3>01 / File as the nominee</h3>
-      <p>Choose a policy below. Sign in with the sample account and use the on-screen demo code. Submit the signed sample from Start a claim and keep the VC reference.</p>
-      <button class="secondary" data-go="card">Choose a policy ↗</button>
-      <h3>02 / Review as the officer</h3>
-      <p>${hosted
-        ? 'In this browser, open the officer demo. Select a claim, record findings if required, enter a reason and sign as Asha Rao.'
-        : 'Sign in as AR-01 with the password in the host’s .env.officer file. Open the claim, record any findings, enter a reason and sign as Asha Rao.'}</p>
-      <a class="secondary" href="./officer.html">Officer desk ↗</a>
-      <h3>03 / Check the result</h3>
-      <p>Return to the customer view in the same browser. Track claim shows the signed outcome and any simulated payment.</p>
-      <button class="secondary" data-go="track">Track claim ↗</button>
-      <button class="primary" data-go="tour">Watch walkthrough</button>
+      <p>Choose what you’d like to do.</p>
+      <button data-go="card"><strong>My Claim Card</strong>Check cover, nominee and policy terms</button>
+      <button data-go="start">${card?.filed
+        ? '<strong>Resume my claim</strong>See the latest activity and next step'
+        : '<strong>File a claim</strong>Review and submit a signed certificate'}</button>
+      <button data-go="track"><strong>Track a claim</strong>Find a reference, decision or receipt</button>
+      <a href="./officer.html"><strong>Officer desk</strong>Sign in to review evidence and sign a decision</a>
+      <button data-go="tour"><strong>Watch walkthrough</strong>Follow a claim from issue to payment</button>
     </div>`, 'access')
 }
 
