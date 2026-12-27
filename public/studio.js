@@ -114,13 +114,14 @@ for (let i = 0; i < 52; i++) {
 }
 
 function position() {
-  if (!reduced.matches) {
-    const offset = clamp(scrollY / innerHeight)
-    stage.style.setProperty('--drift', offset * 70 + 'px')
-    stage.style.setProperty('--rise', -offset * 120 + 'px')
-  }
+  const compact = innerWidth <= 760
+  const offset = reduced.matches ? 0 : clamp(scrollY / innerHeight)
+  stage.style.setProperty('--drift', offset * (compact ? 14 : 70) + 'px')
+  stage.style.setProperty('--rise', -offset * (compact ? 36 : 120) + 'px')
   const active = chapters.findLastIndex(item => item.getBoundingClientRect().top < innerHeight * .58)
-  illustration.dataset.page = Math.max(active, 0)
+  const page = Math.max(active, 0)
+  illustration.dataset.page = page
+  document.querySelector('.sticky small').textContent = '0' + (page + 1) + ' / 03 · How it works'
   chapters.forEach((chapter, index) => chapter.classList.toggle('active', index === active))
 }
 
@@ -135,4 +136,5 @@ function schedule() {
 }
 window.addEventListener('scroll', schedule, { passive: true })
 window.addEventListener('resize', schedule)
+reduced.addEventListener('change', schedule)
 position()

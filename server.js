@@ -31,9 +31,7 @@ const assets = new Map([
   ['/app.js', ['text/javascript', 'public/app.js']],
   ['/sale.js', ['text/javascript', 'public/sale.js']],
   ['/kitten.png', ['image/png', 'public/kitten.png']],
-  ['/pixel.woff2', ['font/woff2', 'node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2']],
   ['/mono.woff2', ['font/woff2', 'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2']],
-  ['/sans.woff2', ['font/woff2', 'node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2']]
 ])
 
 async function bodyOf(req) {

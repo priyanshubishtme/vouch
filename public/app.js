@@ -28,31 +28,23 @@ async function api(action, data = {}) {
 function show(title, html) {
   content.innerHTML = `<h2 id="title">${title}</h2>` + html
   if (!modal.open) modal.showModal()
-  $('#close').focus()
+  $('#title').tabIndex = -1
+  $('#title').focus({ preventScroll: true })
   modal.scrollTop = 0
 }
 
 function summary() {
-  return `<div class="panel">
-    <small>Life cover · ${card.policy}</small>
+  return `<section class="ticket">
+    <div class="ticket-head">
+      <small>Life cover · ${card.policy}</small>
+      <span class="serial-bars" aria-hidden="true"></span>
+    </div>
     <h3>${money(card.amount)}</h3>
     ${row('Insured', card.insured)}
     ${row('Nominee', card.nominee)}
     ${row('Verified account', card.account)}
     ${row('Status', card.status)}
-  </div>`
-}
-
-function guide() {
-  show('How it works', `
-    <p>This is an interactive demo with fictional records. No real money moves.</p>
-    <h3>1. Open your Claim Card</h3>
-    <p>At issue, the insurer records the nominee, verifies their bank account and captures consent for claim checks.</p>
-    <h3>2. Provide one proof</h3>
-    <p>Submit a signed demo death certificate. Vouch checks the signature and assembles the policy, KYC, bank and permitted medical evidence.</p>
-    <h3>3. Follow the decision</h3>
-    <p>Track every check. A claims officer reviews the file and signs the decision. Only approval triggers a simulated UPI transfer.</p>
-    ${button('card', 'Open Claim Card')}`)
+  </section>`
 }
 
 function openCard() {
@@ -88,70 +80,141 @@ function start() {
     <p>${card.insured} · Policy ${card.policy}</p>
     <h3>One signed death certificate</h3>
     <p>Use our sample or upload its downloaded JSON file. Only fictional certificates from this demo are supported.</p>
-    <div class="panel">
-      <small>Demo registry</small>
+    <div class="ticket">
+      <div class="ticket-head"><small>Demo registry</small><span class="serial-bars"></span></div>
       ${row('Certificate', 'DC-' + card.policy)}
       ${row('Name', card.insured)}
       ${link('download', 'Download sample ↓')}
     </div>
     ${button('submit', 'Submit sample certificate →')}
-    <label>Or upload signed demo file<input type="file" accept=".json" id="upload"></label>
+    <label class="upload">↑ Upload a signed demo file<input type="file" accept=".json" id="upload"></label>
     ${link('card', 'View terms or change policy')}`)
+}
+
+function activity() {
+  return `<section>
+    <h3>Activity</h3>
+    <ol class="log">
+      ${card.events.slice().reverse().map(event => `
+        <li>
+          <time datetime="${event.at}">${date(event.at)}</time>
+          <div>
+            <strong>${event.title}</strong>
+            ${event.reason ? '<p>' + escape(event.reason) + ' — ' + event.signature + '</p>' : ''}
+          </div>
+        </li>`).join('')}
+    </ol>
+  </section>`
+}
+
+function checks() {
+  return `<section class="checks">
+    <h3>Evidence at filing</h3>
+    ${card.checks.map(check => `
+      <details ${['Skipped', 'Review'].includes(check.result) ? 'open' : ''}>
+        <summary>
+          <span>${check.rule}</span>
+          <small>${check.result}</small>
+        </summary>
+        <p>${check.evidence}</p>
+      </details>`).join('')}
+  </section>`
+}
+
+function reviewForm(investigating) {
+  const title = investigating ? 'Record investigation findings' : 'Sign a decision'
+  return `<form id="review">
+    <h3>${title}</h3>
+    <p>Demo officer · Asha Rao</p>
+    <label>${investigating ? 'Findings' : 'Reason for decision'}
+      <textarea name="reason" required minlength="5" maxlength="400"></textarea>
+    </label>
+    <label>Type Asha Rao to sign
+      <input name="signature" required autocomplete="off">
+    </label>
+    ${investigating ? '<button class="primary" value="resolve">Complete investigation</button>' :
+      '<button class="primary" value="pay">Approve & simulate payout</button><button value="decline">Decline claim</button>'}
+  </form>`
+}
+
+function receipt() {
+  if (!card.receipt) return ''
+  return `<div class="receipt">
+    <small>Simulated UPI transfer</small>
+    <h3>${money(card.receipt.total)}</h3>
+    <div>${card.receipt.transaction} → ${card.receipt.account}</div>
+  </div>`
+}
+
+function progress() {
+  const labels = ['Filed', 'Checks', 'Officer', 'Decision']
+  const step = card.closed ? 4 : card.status === 'Investigation' ? 2 : 3
+  return `<ol class="progress" aria-label="Claim progress">
+    ${labels.map((label, i) => `
+      <li class="${i < step ? 'marked' : ''}" ${i === step - 1 ? 'aria-current="step"' : ''}>
+        ${label}
+      </li>`).join('')}
+  </ol>`
 }
 
 function track(officer = false) {
   const title = officer ? 'Officer desk' : 'Track claim'
-  if (!card.filed) return show(title, summary() +
-    '<p>No claim has been filed for this policy.</p>' + button('start', 'Start a claim') + link('card', 'Change policy'))
+  if (!card.filed) {
+    return show(title, summary() +
+      '<p>No claim has been filed for this policy.</p>' +
+      button('start', 'Start a claim') + link('card', 'Change policy'))
+  }
   const investigating = card.status === 'Investigation'
-  const form = `<form id="review">
-    <h3>${investigating ? 'Record investigation findings' : 'Sign a decision'}</h3>
-    <p>Demo officer role · Read the evidence and activity below before signing.</p>
-    <label>${investigating ? 'Findings' : 'Reason for decision'}
-      <textarea name="reason" required minlength="5" maxlength="400"></textarea>
-    </label>
-    <label>Type Asha Rao to sign<input name="signature" required autocomplete="off"></label>
-    ${investigating ? '<button class="primary" value="resolve">Complete investigation</button>' :
-      '<button class="primary" value="pay">Approve & simulate payout</button><button value="decline">Decline claim</button>'}
-  </form>`
+  const explanation = investigating
+    ? 'An investigation is required. The original clock continues.'
+    : 'The file is ready for the officer to review.'
   show(title, `
-    <small>${card.reference}</small>
-    ${summary()}
+    <div class="ticket-head">
+      <small>${card.reference}</small>
+      <strong>${card.status}</strong>
+    </div>
+    ${progress()}
+    ${receipt()}
     ${row('Filed', date(card.filed))}
     ${row(card.days + '-day deadline', date(card.due))}
     ${row('Estimated late interest', money(card.interest))}
-    ${card.receipt ? `<div class="panel"><h3>${money(card.receipt.total)} · Simulated</h3>
-      ${card.receipt.transaction} → ${card.receipt.account}</div>` : ''}
-    ${!card.closed && !officer ? '<p>' + (investigating ? 'Investigation required. The original clock continues.' : 'Waiting for an officer to sign.') + '</p>' + button('officer', 'Open demo officer desk') : ''}
-    ${officer && !card.closed ? form : ''}
-    <h3>Activity</h3>
-    ${card.events.slice().reverse().map(event => `<div class="panel">
-      <small>${date(event.at)}</small>
-      <strong>${event.title}</strong>
-      ${event.reason ? '<p>' + escape(event.reason) + ' — ' + event.signature + '</p>' : ''}
-    </div>`).join('')}
-    <h3>Evidence at filing</h3>
-    ${card.checks.map(check => `<div class="panel">
-      <small>${check.result}</small>
-      <strong>${check.rule}</strong>
-      <p>${check.evidence}</p>
-    </div>`).join('')}
+    ${!card.closed && !officer ? '<p>' + explanation + '</p>' +
+      button('officer', 'Open demo officer desk') : ''}
+    ${officer ? summary() + checks() + activity() : activity() + checks()}
+    ${officer && !card.closed ? reviewForm(investigating) : ''}
     ${link('card', 'My Claim Card')} ${link('ask', 'Ask Vouch AI')}`)
 }
 
 function ask() {
   show('Ask Vouch AI', `
-    <p>Local demo assistant · Policy ${card.policy}. Ask about this file using fictional details only.</p>
-    ${chat.map(([q, a]) => `<div class="panel"><strong>${escape(q)}</strong><p>${escape(a)}</p></div>`).join('')}
+    <small>Demo assistant · Policy ${card.policy}</small>
+    <div class="conversation" role="log">
+      ${chat.length ? chat.map(([q, a]) => `
+        <div class="question">${escape(q)}</div>
+        <div class="answer"><svg><use href="#cat"/></svg><span>${escape(a)}</span></div>
+      `).join('') : `
+        <div class="answer">
+          <svg><use href="#cat"/></svg>
+          <span>I can explain your cover, the checks on your file or the next step. Please use fictional details only.</span>
+        </div>`}
+    </div>
     ${link('status', 'What happens next?')} ${link('deadline', 'When will I get paid?')}
     <form id="chat">
-      <label>Question<input name="question" placeholder="Which documents do I need?" required maxlength="300"></label>
-      <button class="primary">Ask Vouch</button>
+      <input aria-label="Question" name="question" placeholder="Ask about this claim…" required maxlength="300">
+      <button class="primary" aria-label="Ask Vouch"><svg><use href="#arrow"/></svg></button>
     </form>${link('track', 'Track claim')}`)
-  if (chat.length) modal.scrollTop = modal.scrollHeight
+  if (chat.length) {
+    modal.scrollTop = modal.scrollHeight
+    $('#chat input').focus({ preventScroll: true })
+  }
 }
 
 async function query(question) {
+  question = question.trim()
+  if (!question) {
+    $('#chat input').focus()
+    throw Error('Enter a question first.')
+  }
   const { reply } = await api('ask', { question })
   chat.push([question, reply])
   ask()
@@ -161,7 +224,6 @@ async function go(action, data) {
   switch (action) {
     case 'sale': return show('Issue a Claim Card', saleForm())
     case 'print': return printCard()
-    case 'guide': return guide()
     case 'card': return openCard()
     case 'start': return start()
     case 'track': return track()
@@ -195,6 +257,11 @@ async function go(action, data) {
 async function run(task) {
   if (busy) return
   busy = true
+  modal.setAttribute('aria-busy', 'true')
+  const active = document.activeElement
+  if (active instanceof HTMLButtonElement && active.closest('article')) {
+    active.disabled = true
+  }
   alertBox.textContent = ''
   try {
     if (!card) await go('load')
@@ -205,6 +272,8 @@ async function run(task) {
     alertBox.scrollIntoView({ block: 'nearest' })
   } finally {
     busy = false
+    modal.removeAttribute('aria-busy')
+    if (active instanceof HTMLButtonElement) active.disabled = false
   }
 }
 
@@ -225,6 +294,13 @@ modal.onchange = event => run(async () => {
   if (!data?.proof || !data.signature) throw Error('Missing signed proof.')
   await go('submit', data)
 })
+modal.addEventListener('click', event => {
+  if (event.target !== modal) return
+  const box = modal.getBoundingClientRect()
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) modal.close()
+})
+
 modal.onsubmit = event => {
   event.preventDefault()
   const fields = Object.fromEntries(new FormData(event.target))

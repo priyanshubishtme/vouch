@@ -1,0 +1,124 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+
+const server = spawn(process.execPath, ['server.js'], {
+  env: { ...process.env, PORT: '0', HOST: '127.0.0.1', VOUCH_DB: ':memory:' }
+})
+
+const [line] = await once(server.stdout, 'data')
+const port = line.toString().trim().split(' ').at(-1)
+const url = 'http://127.0.0.1:' + port
+let browser
+
+async function checkWidth(page, width, height) {
+  await page.setViewportSize({ width, height })
+  await page.goto(url)
+  await page.locator('canvas').waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
+  const headline = await page.locator('h1').boundingBox()
+  const kitten = await page.locator('canvas').boundingBox()
+  const bubble = await page.locator('.bubble').boundingBox()
+  assert.ok(kitten.width > 200)
+  assert.ok(kitten.x >= headline.x + headline.width ||
+    kitten.y >= headline.y + headline.height, 'Kitten overlaps title')
+  assert.ok(bubble.y + bubble.height < kitten.y + kitten.height * .06, 'Bubble covers ears')
+
+  await page.click('.bubble')
+  await page.waitForSelector('#chat')
+  await page.fill('#chat input', 'How much is the payout?')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.question')
+  assert.match(await page.innerText('.answer'), /25,00,000/)
+  await page.keyboard.press('Escape')
+  await page.click('nav [data-go=card]')
+  await page.waitForSelector('.ticket')
+  assert.ok(await page.locator('dialog').evaluate(d => d.scrollWidth <= d.clientWidth))
+  await page.keyboard.press('Escape')
+  console.log('Layout OK', width, height)
+}
+
+async function checkScroll(page) {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto(url)
+  await page.click('a[href="#guide"]')
+  const print = page.locator('claim-print')
+  for (const index of [0, 1, 2]) {
+    await page.locator('.steps article').nth(index).evaluate(node =>
+      node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.waitForSelector('claim-print[data-page="' + index + '"]')
+    assert.equal(await print.getAttribute('data-page'), String(index))
+  }
+  const animation = await page.locator('.bubble i').evaluate(el => getComputedStyle(el).animationName)
+  assert.equal(animation, 'none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
+  await page.waitForFunction(() => {
+    const stage = document.querySelector('.stage')
+    return parseFloat(stage.style.getPropertyValue('--drift')) > 0
+  })
+  console.log('Scroll story OK')
+}
+
+async function checkKeyboard(page) {
+  await page.goto(url)
+  await page.locator('canvas').waitFor()
+  await page.keyboard.press('Tab')
+  assert.equal(await page.locator('.skip').evaluate(el => el === document.activeElement), true)
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('#title')
+  assert.equal(await page.innerText('#title'), 'Start a claim')
+  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('#start').evaluate(el => el === document.activeElement), true)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('#chat input')
+  await page.fill('#chat input', '   ')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('[role=alert]:not(:empty)')
+  assert.equal(await page.locator('.question').count(), 0)
+  await page.fill('#chat input', 'Who is the nominee?')
+  await page.keyboard.press('Enter')
+  await page.waitForSelector('.question')
+  assert.match(await page.innerText('.answer'), /Meera Sharma/)
+  await page.keyboard.press('Escape')
+  console.log('Keyboard navigation and chat recovery OK')
+}
+
+async function checkPrint(page) {
+  await page.goto(url)
+  await page.click('header [data-go=card]')
+  await page.click('dialog details summary')
+  await page.emulateMedia({ media: 'print', reducedMotion: 'reduce' })
+  assert.equal(await page.locator('main').isVisible(), false)
+  assert.equal(await page.locator('dialog .primary').isVisible(), false)
+  assert.equal(await page.locator('.ticket').isVisible(), true)
+  const pdf = await page.pdf({ format: 'A4' })
+  assert.equal(pdf.toString('latin1').match(/\/Type \/Page\b/g)?.length, 1)
+  console.log('Single-page Claim Card OK')
+}
+
+try {
+  browser = await chromium.launch()
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  page.setDefaultTimeout(4000)
+  const failures = []
+  page.on('pageerror', error => failures.push(error.message))
+  page.on('response', response => {
+    if (!response.ok()) failures.push(response.url())
+  })
+  for (const [width, height] of [
+    [320, 640], [390, 844], [600, 800], [768, 1024],
+    [1024, 768], [1280, 720], [1440, 900], [1920, 1080]
+  ]) await checkWidth(page, width, height)
+  await checkScroll(page)
+  await checkKeyboard(page)
+  await checkPrint(page)
+  assert.deepEqual(failures, [])
+} finally {
+  await browser?.close()
+  server.kill()
+}
