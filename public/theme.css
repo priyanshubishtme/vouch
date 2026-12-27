@@ -1,0 +1,165 @@
+:root {
+  --paper: #efeeeb;
+  --ink: #303132;
+  --rule: #cfceca;
+}
+#home { background: radial-gradient(ellipse at 60% 75%,#f8f7f4,transparent 70%) }
+.lines { opacity: .56 }
+.stage::after { opacity: .5 }
+.bubble { border-width: 2px; box-shadow: 3px 3px #484849 }
+.bubble i { animation-duration: 2.2s }
+#guide { background: #2d2e2e }
+.sticky { background: #2d2e2e }
+.steps article { color: #c3c2be }
+.steps .active { color: #f4f3ef }
+.steps button + button { margin-left: 16px }
+.sbi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 0 24px;
+  padding-left: 22px;
+  border-left: 1px solid #bab9b6;
+}
+.sbi strong {
+  font: bold 20px/1 Arial,sans-serif;
+  letter-spacing: -.05em;
+  color: #355580;
+}
+.sbi span { font: 11px/1.3 Mono,monospace; color: #56575b }
+nav { gap: clamp(16px,2.2vw,38px) }
+.play {
+  display: grid;
+  place-items: center;
+  border: 1px solid;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+  padding-left: 2px;
+}
+.scroll { font-size: 14px }
+dialog[data-view=tour] { width: min(920px,94vw); max-height: 94dvh }
+[data-view=tour] h2 { font-size: 26px }
+.tour {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 30px;
+  min-height: 355px;
+}
+.scene svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: paperIn .55s both;
+}
+.scene .mark { animation: stampIn .55s .5s both }
+.scene .float { animation: drift 4s ease-in-out infinite }
+.tour:not(.playing) .float { animation-play-state: paused }
+.narration h3 {
+  font-size: clamp(23px,2.1vw,32px);
+  margin: 10px 0 14px;
+  animation: paperIn .3s both;
+}
+.narration p { font-size: 16px; animation: paperIn .45s both }
+.narration .note {
+  padding: 12px 0 0;
+  border-top: 1px dashed var(--rule);
+  font-size: 14px;
+  color: #515354;
+}
+.narration small { color: #53677e; font-size: 12px }
+.segments { display: flex; gap: 5px; margin-top: 18px }
+.segments i { background: #dcdbd8; height: 4px; flex: 1; border-radius: 5px }
+.segments .filled { background: #475d75 }
+.tour-controls {
+  position: sticky;
+  bottom: -28px;
+  background: #fcfbf8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding: 16px 0;
+  margin: 20px 0 -12px;
+}
+.tour-controls button { min-height: 44px; font-size: 14px }
+.tour-controls button:disabled { opacity: .38; cursor: default }
+#forward {
+  background: var(--ink);
+  color: white;
+  padding: 10px 18px;
+  border-radius: 6px;
+}
+.access h3 { margin-bottom: 5px }
+.access p { margin: 0 }
+.access .secondary { margin-top: 0 }
+@keyframes paperIn {
+  from { opacity: 0; transform: translateY(12px) }
+}
+@keyframes stampIn {
+  from { opacity: 0; translate: 0 -24px }
+  70% { translate: 0 3px }
+}
+@keyframes drift {
+  50% { translate: 0 -7px }
+}
+@media (max-width: 1180px) {
+  #home header { flex-wrap: wrap }
+  .sbi { margin-left: 15px; padding-left: 15px }
+  nav { gap: 14px; font-size: 13px }
+}
+@media (min-width: 761px) and (max-width: 990px) {
+  #home header { padding: 12px 0 }
+  nav { width: 100%; justify-content: space-between }
+  .sbi { margin-left: auto; margin-right: 0 }
+  .stage { top: 53% }
+  .bubble { top: 11% }
+}
+@media (max-width: 760px) {
+  .sbi { margin: 0 0 0 auto; padding: 0; border: none }
+  .sbi strong { font-size: 17px }
+  .sbi span { font-size: 10px }
+  nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px }
+  nav > :nth-child(odd) { justify-self: start }
+  nav > :nth-child(even) { justify-self: end }
+  nav button:last-child { position: static; border-bottom-width: 1px }
+  .intro { padding-top: 2vh }
+  .scroll {
+    display: flex;
+    position: static;
+    align-self: start;
+    order: 1;
+    margin: 5px 0 18px;
+  }
+  .stage { margin-top: 12px }
+  .steps button + button { margin: 12px 0 0 }
+  .tour { display: block; min-height: auto }
+  .scene { width: min(100%,36vh,340px); margin: auto }
+  .narration p { font-size: 15px }
+  .narration small { font-size: 11px }
+  dialog[data-view=tour] { padding: 0 16px 18px }
+  [data-view=tour] .bar { margin-inline: -16px }
+  [data-view=tour] h2 { font-size: 21px; margin: 14px 0 6px }
+  .tour-controls { bottom: -18px; margin: 14px 0 -14px; padding: 9px 0 }
+  .tour-controls button { font-size: 12px }
+  #forward { padding-inline: 10px }
+}
+@media (max-width: 370px) {
+  nav { font-size: 12px }
+  .facts { letter-spacing: -.04em }
+  .steps button { display: flex }
+}
+@media (max-height: 700px) {
+  .scene { max-width: 26vh }
+  .tour-controls { margin-top: 10px }
+}
+.mobile-tour { display: none }
+nav [data-go=card] { border-bottom: 1px solid; padding: 3px 0 }
+@media (max-width: 760px) {
+  .mobile-tour { display: flex }
+  .scroll { display: none }
+  nav button:last-child { border: none }
+  #home header { gap: 6px }
+}

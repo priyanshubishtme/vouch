@@ -25,6 +25,9 @@ if (!keys) {
 const get = db.prepare('SELECT state FROM sessions WHERE id = ?')
 const save = db.prepare('INSERT OR REPLACE INTO sessions VALUES (?, ?)')
 const assets = new Map([
+  ['/figures.js', ['text/javascript', 'public/figures.js']],
+  ['/walkthrough.js', ['text/javascript', 'public/walkthrough.js']],
+  ['/theme.css', ['text/css', 'public/theme.css']],
   ['/officer', ['text/html', 'public/officer.html']],
   ['/officer.js', ['text/javascript', 'public/officer.js']],
   ['/officer.css', ['text/css', 'public/officer.css']],

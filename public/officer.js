@@ -18,9 +18,9 @@ function signIn() {
   main.innerHTML = `
     <section class="login">
       <div>
-        <small>Vouch / Claims operations</small>
+        <small>SBI Life IdeationX · Concept demo</small>
         <h1>Officer desk</h1>
-        <p>Review evidence, record findings and sign a decision. The nominee sees your updates in Track claim.</p>
+        <p>In this example, the bank confirms the account holder. The insurer’s officer reviews the evidence and signs a decision. The nominee sees the signed reason in Track claim.</p>
         <div class="scan"></div>
       </div>
       <form id="login">
@@ -82,7 +82,7 @@ async function inbox() {
   queue = await request('queue')
   current = null
   display(`
-    <small>AR-01 / Asha Rao</small>
+    <small>Insurer demo · AR-01 / Asha Rao</small>
     <div class="pair"><h1>Claims queue</h1><button data-action="refresh">↻ Refresh</button></div>
     <details>
       <summary>How to review a claim</summary>

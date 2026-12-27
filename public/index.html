@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/desk.css">
   <link rel="stylesheet" href="/workspace.css">
+  <link rel="stylesheet" href="/theme.css">
   <script type="module" src="/studio.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
@@ -27,11 +28,14 @@
     <section id="home">
       <header>
         <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
+        <span class="sbi"><strong>SBI Life</strong><span>IdeationX 3.0<br>Concept demo</span></span>
         <nav>
           <a href="#guide">How it works</a>
+          <button data-go="access">Demo access</button>
           <button data-go="track">Track claim</button>
           <a href="/officer">Officer desk</a>
           <button data-go="card">My Claim Card ↗</button>
+          <button class="mobile-tour" data-go="tour">▶ Walkthrough</button>
         </nav>
       </header>
       <div class="intro">
@@ -39,19 +43,19 @@
           <pixel-type>VOUCH</pixel-type>
           <pixel-type>AI AGENT</pixel-type>
         </h1>
-        <p>One certificate is all you need. Vouch gathers the records for your life insurance claim.</p>
+        <p>See how a family could file a life insurance claim with one certificate and follow each check.</p>
         <div class="actions">
           <button class="primary" data-go="start" id="start">Start a claim</button>
           <button data-go="ask">Ask Vouch <svg><use href="#arrow"/></svg></button>
         </div>
-        <div class="facts">1 document <i></i> 15-day target <i></i> Human review</div>
+        <div class="facts">1 document <i></i> Human review <i></i> Simulated payout</div>
       </div>
       <div class="stage">
         <div class="lines"></div>
         <print-cat aria-hidden="true"></print-cat>
         <button class="bubble" data-go="ask"><span id="message">Hi, I’m Vouch.<br>How can I help?</span><i></i></button>
       </div>
-      <a class="scroll" href="#guide"><svg><use href="#arrow"/></svg> Scroll to explore</a>
+      <button class="scroll" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
     </section>
     <section id="guide">
       <div class="spread">
@@ -64,13 +68,13 @@
           <article>
             <small>01 / At issue</small>
             <h3>Keep your Claim Card.</h3>
-            <p>When your policy begins, the insurer checks the nominee and bank account. Your card keeps those details and the terms together.</p>
+            <p>The insurer verifies the nominee, and the bank confirms the account holder. The card records the cover, account and consent choices.</p>
             <button data-go="card">See my card ↗</button>
           </article>
           <article>
             <small>02 / Filing</small>
             <h3>Send one certificate.</h3>
-            <p>Vouch checks the signed death certificate and pulls the records already on file. Hospital records are checked only with consent.</p>
+            <p>In this demo, a signed sample starts the claim. The insurer matches it to the records already on file. Hospital records are checked only with consent.</p>
             <button data-go="start">Try a sample claim ↗</button>
           </article>
           <article>
@@ -78,6 +82,7 @@
             <h3>Follow each check.</h3>
             <p>A claims officer signs the decision. The demo allows 15 days for a clean claim or 45 days for an investigation. Approval sends a simulated payout to the verified nominee.</p>
             <button data-go="track">Track claim ↗</button>
+            <button data-go="tour">Watch walkthrough ▶</button>
           </article>
         </div>
       </div>
@@ -85,12 +90,12 @@
   </main>
   <footer>
     <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
-    <span>Demo only · Fictional records and payments</span>
+    <span>Independent SBI Life IdeationX concept · No live bank access or payments</span>
     <a href="#home">Back to top ↑</a>
   </footer>
   <dialog aria-labelledby="title">
     <div class="bar">
-      <svg><use href="#cat"/></svg>Vouch / Demo
+      <svg><use href="#cat"/></svg>Vouch / Concept demo
       <button id="close" aria-label="Close">×</button>
     </div>
     <article></article>

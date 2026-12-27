@@ -37,6 +37,16 @@ async function checkWidth(page, width, height) {
   await page.waitForSelector('.ticket')
   assert.ok(await page.locator('dialog').evaluate(d => d.scrollWidth <= d.clientWidth))
   await page.keyboard.press('Escape')
+  await page.click('#home [data-go=tour]:visible')
+  for (let step = 1; step <= 6; step++) {
+    const slide = page.locator('.narration')
+    assert.match(await slide.innerText(), new RegExp('0' + step + ' / 06'))
+    assert.equal(await page.locator('.scene svg').count(), 1)
+    assert.ok(await page.locator('dialog').evaluate(d => d.scrollWidth <= d.clientWidth))
+    await page.click('#forward')
+  }
+  await page.waitForSelector('.access')
+  await page.keyboard.press('Escape')
   console.log('Layout OK', width, height)
 }
 

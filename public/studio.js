@@ -44,7 +44,7 @@ customElements.define('pixel-type', PixelType)
 class PrintCat extends HTMLElement {
   async connectedCallback() {
     const source = new Image()
-    source.src = '/kitten.png'
+    source.src = './kitten.png'
     await source.decode()
     const size = 1254
     const canvas = document.createElement('canvas')
@@ -62,8 +62,8 @@ class PrintCat extends HTMLElement {
         const light = clamp((x - 125 + y * .08) / 470)
         const density = clamp((shade - .045) * 1.85) * (.18 + light * .82)
         const stripe = clamp((density - edge) * 7 + .35)
-        const ink = clamp(stripe + shade * .32 + Math.max(0, shade - .55))
-        const tone = 255 - ink * 253
+        const ink = clamp(stripe * .72 + shade * .68 + Math.max(0, shade - .55))
+        const tone = 255 - ink * 204
         data[index] = tone
         data[index + 1] = tone
         data[index + 2] = tone

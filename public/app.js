@@ -1,3 +1,4 @@
+import { walkthrough, access } from './walkthrough.js'
 import { assistant, query, silence } from './assistant-ui.js'
 import { saleForm, printCard } from './sale.js'
 
@@ -187,6 +188,7 @@ function track() {
     ${row('Filed', date(card.filed))}
     ${row(card.days + '-day deadline', date(card.due))}
     ${row('Estimated late interest', money(card.interest))}
+    ${!card.closed ? link('access', 'Try the officer role') : ''}
     ${activity()}
     ${checks()}
     ${lookup()}
@@ -219,6 +221,8 @@ modal.addEventListener('close', silence)
 
 async function go(action, data) {
   switch (action) {
+    case 'tour': return walkthrough(show)
+    case 'access': return access(show)
     case 'sale': return show('Issue a Claim Card', saleForm())
     case 'print': return printCard()
     case 'card': return openCard()
@@ -278,7 +282,10 @@ document.addEventListener('click', event => {
   if (target?.dataset.question) return run(() => query(target.dataset.question, card, api))
   if (target?.dataset.reference) return run(() => go('lookup', { reference: target.dataset.reference }))
   const action = event.target.closest('[data-go]')?.dataset.go
-  if (action) run(() => go(action))
+  if (action === 'tour' || action === 'access') {
+    alertBox.textContent = ''
+    go(action)
+  } else if (action) run(() => go(action))
 })
 $('#close').onclick = () => modal.close()
 modal.onchange = event => run(async () => {

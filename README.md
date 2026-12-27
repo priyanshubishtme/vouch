@@ -1,6 +1,6 @@
 # Vouch · Claim Card
 
-A life insurance claim demo for IdeationX 3.0. The insurer prepares the card at sale. The family supplies a single signed demo death certificate. An officer reviews the evidence and signs every decision.
+An independent life insurance claim concept for SBI Life IdeationX 3.0 using fictional records. The insurer prepares the card at sale. The family supplies a single signed demo death certificate. An officer reviews the evidence and signs every decision.
 
 ![Vouch homepage](preview.jpg)
 
@@ -43,7 +43,7 @@ Investigation requires signed findings before a separate decision. The deadline 
 - `claims.js` signs and verifies sample certificates, controls state changes, estimates interest and issues simulated receipts.
 - `records.js` checks fictional policy, KYC, underwriting and bank records. It skips the hospital lookup when consent is absent.
 - `assistant.js` uses a local TF-IDF nearest-neighbour intent classifier. It selects answers populated from the active claim. Its supported topics are proof, timing, amount, investigation, privacy, bank, status and late interest. It can misclassify unfamiliar questions. It has no authority to change the file.
-- `public/` contains the responsive UI, pixel type, canvas-rendered kitten and interactive claim walkthrough. Reduced motion follows the browser preference.
+- `public/` contains the responsive UI, a canvas-rendered kitten and a six-step illustrated claim walkthrough. Reduced motion follows the browser preference.
 
 The default database is `demo.sqlite`. Set `VOUCH_DB` to change the path or use `:memory:` for a temporary demo. `PORT` overrides 4177. Session cookies expire after seven days. Stored demo rows remain until the database is cleared.
 
