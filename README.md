@@ -4,6 +4,40 @@ An independent life insurance claim concept for SBI Life IdeationX 3.0 using fic
 
 ![Vouch homepage](preview.jpg)
 
+## Public demo
+
+[Open Vouch on GitHub Pages](https://priyanshubishtme.github.io/vouch/)
+
+Choose **Watch walkthrough** for six illustrated scenes. Use Pause, Back, Next or the arrow keys. Visitors with reduced motion enabled can advance each scene manually.
+
+**Demo access** explains how to try both roles.
+
+1. Choose **Start a claim**, submit the sample and note the VC reference.
+2. Choose **Try the officer role**, open **Officer desk** and enter the officer demo.
+3. Review the file, enter a fictional reason, sign as Asha Rao and confirm the evidence check. Select the simulated decision.
+4. Return to **Customer view** and select **Track claim** to see the result.
+
+The public preview runs entirely in one browser. Its officer role is a simulation with no authentication. Use the same browser profile for both roles. Site storage holds fictional cases and a browser-generated signing key. Clearing site data removes both. No real customer or officer credentials should be entered.
+
+The local server below provides password-protected review and separate customer sessions across browsers. The two versions share the same eligibility checks, assistant and officer decision logic. Files signed in one environment are intentionally rejected in the other.
+
+## Build the Pages version
+
+After `npm ci`, run the following from the source checkout.
+
+```sh
+npm run build:pages
+node tests/pages.js
+```
+
+The builder copies an explicit set of static assets into `dist/` and rewrites links to work under the repository path. GitHub Pages serves the root of the `gh-pages` branch. Publish only the generated assets to that branch. Changes to `main` alone do not update the live preview.
+
+Run the same two browser scenarios against the deployed site with the command below. The test uses fresh browser contexts and fictional data.
+
+```sh
+node tests/pages.js https://priyanshubishtme.github.io/vouch/
+```
+
 ## Run locally
 
 Use Node.js 24 or later with npm. Run these commands from the repository root.

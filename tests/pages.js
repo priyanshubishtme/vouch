@@ -1,0 +1,136 @@
+import { chromium } from 'playwright'
+import { createServer } from 'node:http'
+import { readFile, readdir } from 'node:fs/promises'
+import { extname } from 'node:path'
+import assert from 'node:assert/strict'
+
+const types = {
+  '.js': 'text/javascript',
+  '.html': 'text/html',
+  '.css': 'text/css',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2'
+}
+const allowed = new Set(await readdir('dist'))
+const server = createServer(async (req, res) => {
+  const name = req.url.slice('/vouch/'.length) || 'index.html'
+  if (!req.url.startsWith('/vouch/') || !allowed.has(name)) return res.writeHead(404).end()
+  res.setHeader('Content-Type', types[extname(name)] || 'text/plain')
+  res.end(await readFile('dist/' + name))
+})
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+const url = process.argv[2] || 'http://127.0.0.1:' + server.address().port + '/vouch/'
+const browser = await chromium.launch()
+const errors = []
+
+async function exercise(width, height, scenario) {
+  const page = await browser.newPage({ viewport: { width, height } })
+  page.setDefaultTimeout(12000)
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('response', response => {
+    if (response.status() >= 400) errors.push(response.url())
+  })
+  page.on('console', message => {
+    if (message.type() === 'error') console.error(message.text())
+  })
+  await page.goto(url, { waitUntil: 'networkidle' })
+  await page.waitForSelector('print-cat canvas')
+  await page.click('#home [data-go=tour]:visible')
+  await page.click('#pause')
+  await page.waitForSelector('.scene svg')
+  await page.click('#forward')
+  await page.getByText('File one certificate').waitFor()
+  await page.click('#previous')
+  await page.getByText('Verify the account first').waitFor()
+  await page.keyboard.press('Escape')
+  await page.click('[data-go=access]')
+  await page.click('.access [data-go=card]')
+  if (scenario === 'recent') {
+    await page.selectOption('#scenario', scenario)
+    await page.getByText('Life cover · 214788302').waitFor()
+  }
+  await page.click('dialog [data-go=start]')
+  if (scenario === 'standard') {
+    const download = page.waitForEvent('download')
+    await page.click('[data-go=download]')
+    const file = await (await download).path()
+    const proof = JSON.parse(await readFile(file, 'utf8'))
+    proof.proof.name = 'Changed'
+    await page.setInputFiles('#upload', {
+      name: 'modified.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(proof))
+    })
+    await page.getByText('Signature could not be verified.', { exact: false }).waitFor()
+    await page.setInputFiles('#upload', file)
+  } else {
+    await page.click('[data-go=submit]')
+  }
+  const ref = await page.innerText('#reference')
+  assert.match(ref, /^VC-/)
+  await page.click('dialog [data-go=access]')
+  await page.click('.access a')
+  await page.click('#login button')
+  await page.click('[data-open="' + ref + '"]')
+  const sign = async decision => {
+    await page.fill('[name=reason]', 'Fictional evidence reviewed')
+    await page.fill('[name=signature]', 'Asha Rao')
+    await page.check('.verify input')
+    await page.click('[value=' + decision + ']')
+    await page.waitForSelector('[value=' + decision + ']', { state: 'detached' })
+  }
+  if (scenario === 'recent') await sign('resolve')
+  await sign('pay')
+  await page.getByText('Simulated transfer', { exact: false }).waitFor()
+  await page.click('header a.brand')
+  await page.click('nav [data-go=track]')
+  await page.waitForSelector('.receipt')
+  assert.equal(await page.innerText('#reference'), ref)
+  await page.click('dialog [data-go=ask]')
+  await page.click('[data-question]')
+  await page.waitForSelector('.answer')
+  assert.match(await page.innerText('.answer'), /UPI-DEMO/)
+  await page.close()
+  console.log('Passed', scenario, width, url)
+}
+
+async function freshVisitor() {
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
+  try {
+    await page.goto(url + 'officer.html')
+    assert.equal(await page.locator('input[type=password]').count(), 0)
+    await page.click('#login button')
+    await page.waitForSelector('#files .empty')
+    assert.equal(await page.locator('[data-open]').count(), 0)
+    await page.click('#logout')
+    await page.reload()
+    await page.waitForSelector('#login')
+    console.log('Fresh browser has an empty queue and can exit demo mode')
+  } finally {
+    await page.close()
+  }
+}
+
+function checkPublishedFiles() {
+  for (const file of allowed) {
+    assert.ok(!file.startsWith('.env'))
+    assert.ok(!file.includes('.sqlite'))
+    assert.ok(!file.endsWith('.pem'))
+    assert.notEqual(file, 'server.js')
+    assert.notEqual(file, 'claims.js')
+    assert.notEqual(file, 'package-lock.json')
+  }
+}
+
+try {
+  checkPublishedFiles()
+  await Promise.all([
+    freshVisitor(),
+    exercise(1366, 768, 'standard'),
+    exercise(390, 844, 'recent')
+  ])
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+  server.close()
+}

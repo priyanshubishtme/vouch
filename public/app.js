@@ -17,6 +17,10 @@ let busy = false
 
 
 async function api(action, data = {}) {
+  if (document.documentElement.hasAttribute('data-preview')) {
+    const { previewCustomer } = await import('./pages.js')
+    return previewCustomer({ action, policy: card?.policy, ...data })
+  }
   const response = await fetch('/api', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -264,7 +268,7 @@ async function run(task) {
   }
   alertBox.textContent = ''
   try {
-    if (!card) await go('load')
+    if (!card) await initial
     await task()
   } catch (error) {
     if (!modal.open) show('Unable to continue', '<p>Check the server and try again.</p>')
@@ -314,4 +318,6 @@ modal.onsubmit = event => {
   if (event.target.id === 'lookup') return run(() => go('lookup', fields))
   if (event.target.id === 'chat') return run(() => query(fields.question, card, api))
 }
-run(() => {})
+// A visitor can click a control while the browser adapter is loading.
+// Share that request instead of dropping the first interaction.
+const initial = go('load').catch(() => {})

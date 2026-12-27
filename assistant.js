@@ -1,4 +1,4 @@
-import { money, interest } from './claims.js'
+import { money, interest } from './claim-core.js'
 
 // A small supervised text classifier. Each example is an utterance for one
 // intent. TF-IDF and nearest-neighbour retrieval keep responses local.
@@ -115,4 +115,3 @@ export function answer(card, question) {
   }
   return answers[classify(question)] ?? 'I can help with the certificate, status, payout amount, nominee, consent, investigations or deadlines. Try “What happens next?”'
 }
-

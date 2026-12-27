@@ -9,6 +9,7 @@ let filter = 'Open'
 let current
 let busy = false
 let expires
+const preview = document.documentElement.hasAttribute('data-preview')
 
 function signIn() {
   clearTimeout(expires)
@@ -24,6 +25,12 @@ function signIn() {
         <div class="scan"></div>
       </div>
       <form id="login">
+        ${preview ? `
+        <h2>Officer demo</h2>
+        <p>Explore the queue as Asha Rao. This public simulation only shows claims filed in this browser.</p>
+        <button class="primary">Enter officer demo →</button>
+        <a href="./">File a sample first ↗</a>
+        ` : `
         <h2>Sign in</h2>
         <label>Officer ID<input name="id" autocomplete="username" required placeholder="AR-01"></label>
         <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
@@ -32,11 +39,16 @@ function signIn() {
           <summary>Demo access</summary>
           <p>Officer AR-01 · Asha Rao. Use the password in the local .env.officer file or request it from the demo host.</p>
         </details>
+        `}
       </form>
     </section>`
 }
 
 async function request(action, data = {}) {
+  if (preview) {
+    const { previewDesk } = await import('./pages.js')
+    return previewDesk(action, data)
+  }
   const response = await fetch('/desk', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -211,4 +223,7 @@ async function restore() {
 window.addEventListener('pageshow', event => {
   if (event.persisted) run(restore)
 })
-run(restore)
+restore().catch(error => {
+  signIn()
+  alert.textContent = error.message
+})

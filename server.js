@@ -2,10 +2,9 @@ import { createServer } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { issue, file, interest, certificate } from './claims.js'
+import { file, certificate } from './claims.js'
 import { desk } from './officer.js'
-import { answer } from './assistant.js'
-import { preparePolicy } from './issuance.js'
+import { customer } from './customer.js'
 
 const db = new DatabaseSync(process.env.VOUCH_DB || 'demo.sqlite')
 db.exec(`
@@ -60,55 +59,10 @@ function dispatch(input, session, res) {
   const id = stored ? session : randomUUID()
   if (!stored) res.setHeader('Set-Cookie', 'vouch=' + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=604800')
   const cases = stored ? JSON.parse(stored.state) : { current: 'standard' }
-  const { action, scenario } = input
-  if (action === 'review') throw Object.assign(Error('Officer sign-in required.'), { status: 403 })
-  if (action === 'lookup') {
-    const match = ['standard', 'large', 'recent', 'custom'].find(key =>
-      cases[key]?.reference && cases[key].reference === String(input.reference).trim().toUpperCase())
-    if (!match) throw Error('No matching claim in this browser. Check your reference.')
-    cases.current = match
-  }
-  if (action === 'switch') {
-    if (!['standard', 'recent', 'large'].includes(scenario) && !(scenario === 'custom' && cases.custom))
-      throw Error('Unknown policy.')
-    cases.current = scenario
-  }
-  if (action === 'issue') {
-    if (cases.custom) throw Error('A custom policy already exists in this demo.')
-    cases.custom = preparePolicy(issue('standard'), input)
-    cases.original = cases.custom
-    cases.current = 'custom'
-  }
-  const name = cases.current
-  let card = cases[name] ?? issue(name)
-  if (!['load', 'lookup', 'switch', 'issue'].includes(action) && input.policy !== card.policy)
-    throw Error('Policy changed. Reload the page.')
-  switch (action) {
-    case 'issue':
-    case 'switch':
-    case 'load':
-    case 'lookup':
-      break
-    case 'reset':
-      card = name === 'custom' ? cases.original : issue(name)
-      break
-    case 'sample':
-      return certificate(card, keys.secret)
-    case 'submit':
-      card = file(card, input.document, keys.pub)
-      break
-    case 'ask':
-      return { reply: answer(card, String(input.question).slice(0, 300)) }
-    default:
-      throw Error('Unknown action.')
-  }
-  cases[name] = card
-  save.run(id, JSON.stringify(cases))
-  const filedClaims = ['standard', 'recent', 'large', 'custom'].flatMap(key => {
-    const entry = cases[key]
-    return entry?.reference ? [{ reference: entry.reference, status: entry.status, policy: entry.policy }] : []
-  })
-  return { ...card, interest: interest(card), hasCustom: Boolean(cases.custom), filedClaims }
+  return customer(cases, input, {
+    sample: card => certificate(card, keys.secret),
+    submit: (card, document) => file(card, document, keys.pub)
+  }, updated => save.run(id, JSON.stringify(updated)))
 }
 
 const server = createServer(async (req, res) => {
@@ -150,4 +104,3 @@ const port = Number(process.env.PORT || 4177)
 server.listen(port, process.env.HOST || '127.0.0.1', () => {
   console.log('Vouch listening on port', server.address().port)
 })
-
