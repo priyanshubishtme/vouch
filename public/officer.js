@@ -76,6 +76,9 @@ function rows() {
   const term = $('#search').value.toLowerCase().trim()
   const filtered = queue.filter(item => matches(item, filter) &&
     [item.insured, item.reference, item.policy].join(' ').toLowerCase().includes(term))
+  const sort = $('#sort').value
+  if (sort === 'amount') filtered.sort((a, b) => b.amount - a.amount)
+  if (sort === 'name') filtered.sort((a, b) => a.insured.localeCompare(b.insured))
   $('#files').innerHTML = filtered.map(item => `
     <button class="file" data-open="${item.reference}">
       <span><strong>${item.reference}</strong><br>${item.insured} · ${item.policy}</span>
@@ -112,10 +115,16 @@ async function inbox() {
     <div class="tools">
       ${['Open', 'Investigations', 'Closed'].map(tab => `
         <button data-tab="${tab}">${tab} · ${queue.filter(file => matches(file, tab)).length}</button>`).join('')}
-      <input id="search" aria-label="Search claims" placeholder="Name, policy or reference">
+      <select id="sort" aria-label="Sort claims">
+        <option value="due">Earliest deadline</option>
+        <option value="amount">Highest benefit</option>
+        <option value="name">Insured name</option>
+      </select>
+      <input id="search"  aria-label="Search claims" placeholder="Name, policy or reference">
     </div>
     <section id="files" aria-live="polite"></section>`)
   $('#search').oninput = rows
+  $('#sort').onchange = rows
   rows()
 }
 

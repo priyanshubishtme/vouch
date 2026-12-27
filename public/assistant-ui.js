@@ -1,3 +1,5 @@
+import { owner } from './account.js'
+const historyKey = card => owner() + ':' + card.policy
 const $ = selector => document.querySelector(selector)
 const micIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
   <rect x="9" y="2" width="6" height="13" rx="3"/>
@@ -69,33 +71,28 @@ function dictate() {
 }
 
 export function assistant(card, show) {
-  const history = transcript.get(card.policy) || []
-  const options = card.filed
+  const history = transcript.get(historyKey(card)) || []
+  const guest = !owner()
+  const options = guest
+    ? ['What documents do I need?', 'How do I sign up?', 'How long does a claim take?']
+    : card.filed
     ? ['What happens next?', 'When will I get paid?', 'What records are accessed?']
     : ['What documents do I need?', 'How much is my cover?', 'Who is the nominee?']
-  show('Ask Vouch', `
+  show('Claim Card AI', `
     <div class="context">
-      <div><strong>${card.insured}</strong><br>Policy ${card.policy}</div>
-      <button data-go="${card.filed ? 'track' : 'card'}">${card.filed ? 'Track claim' : 'View card'} ↗</button>
+      ${guest ? '<strong>Claims help</strong><button data-go="faq">FAQs ↗</button>' : `
+        <div><strong>${card.insured}</strong><br>Policy ${card.policy}</div>
+        <button data-go="${card.filed ? 'track' : 'card'}">${card.filed ? 'Track claim' : 'View policy'} ↗</button>`}
+
     </div>
     <div class="conversation" role="log" aria-label="Conversation">
       ${history.length ? history.map(exchange).join('') : `
         <div class="welcome">
           <div class="portrait" aria-hidden="true">
-            <svg viewBox="0 0 128 108" fill="none">
-              <circle cx="64" cy="54" r="52" fill="#f9e7ee"/>
-              <path d="M22 56 24 17Q25 12 30 16L48 30Q64 26 80 30L98 16Q103 12 104 17L106 56C119 108 9 108 22 56Z" fill="#452343"/>
-              <path d="M31 37V26L42 34M86 34 97 26V37" fill="#f5abc0"/>
-              <g stroke-linecap="round" stroke-width="4">
-                <path class="blink" d="M41 55q5-9 10 0m26 0q5-9 10 0" stroke="#fffaf0"/>
-                <path d="M56 65q4 7 8 0 4 7 8 0" stroke="#ffcc7a"/>
-                <path d="m26 62-14-3m14 9-14 3m90-9 14-3m-14 9 14 3" stroke="#874162"/>
-              </g>
-              <path d="M64 100 53 90C43 79 59 73 64 81 69 73 85 79 75 90Z" fill="#ffca67"/>
-            </svg>
+            <svg viewBox="0 0 32 32"><use href="#life"/></svg>
           </div>
           <h3>What would you like to know?</h3>
-          <p>I can check your cover, documents and next steps.</p>
+          <p>Ask about cover, documents or the next step in your claim.</p>
           <div class="prompts">
             ${options.map(question => `<button type="button" data-question="${question}">${question}<span>↗</span></button>`).join('')}
           </div>
@@ -111,14 +108,14 @@ export function assistant(card, show) {
     </div>`, 'assistant')
   $('#mic').onclick = dictate
   const log = $('.conversation')
-  log.scrollTop = log.scrollHeight
+  if (history.length) log.scrollTop = log.scrollHeight
 }
 
 function exchange([question, reply, action]) {
-  const label = { card: 'View policy', track: 'Track claim', start: 'Start a claim', account: 'My account', access: 'Claim services' }[action]
+  const label = { card: 'View policy', track: 'Track claim', start: 'Start a claim', account: owner() ? 'My account' : 'Sign in or sign up', access: 'Claim services' }[action]
 
   return `<div class="question">${escape(question)}</div>
-    <div class="answer"><svg><use href="#cat"/></svg><span>${escape(reply)}
+    <div class="answer"><svg><use href="#life"/></svg><span>${escape(reply)}
       <button class="reply-action" data-go="${action}">${label} →</button></span></div>`
 }
 
@@ -148,9 +145,9 @@ export async function query(question, card, api) {
       api('ask', { question }),
       new Promise(resolve => setTimeout(resolve, 330))
     ])
-    const history = transcript.get(card.policy) || []
+    const history = transcript.get(historyKey(card)) || []
     history.push([question, reply, action])
-    transcript.set(card.policy, history)
+    transcript.set(historyKey(card), history)
     placeholder.outerHTML = exchange([question, reply, action])
     log.scrollTop = log.scrollHeight
   } catch (error) {

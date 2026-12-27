@@ -57,9 +57,11 @@ async function bodyOf(req) {
 }
 
 function dispatch(input, session, res) {
+  const scoped = /^[0-9a-f]{64}$/.test(input.workspace)
+  if (scoped) session = 'profile:' + input.workspace
   const stored = session && get.get(session)
-  const id = stored ? session : randomUUID()
-  if (!stored) res.setHeader('Set-Cookie', 'vouch=' + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=604800')
+  const id = stored || scoped ? session : randomUUID()
+  if (!stored && !scoped) res.setHeader('Set-Cookie', 'vouch=' + id + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=604800')
   const cases = stored ? JSON.parse(stored.state) : { current: 'standard' }
   return customer(cases, input, {
     sample: card => certificate(card, keys.secret),

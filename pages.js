@@ -54,17 +54,21 @@ async function verify(document) {
   throw Error('Signature could not be verified. Download a fresh sample in this browser.')
 }
 
-function load() {
-  return JSON.parse(localStorage.getItem(storageKey)) || { current: 'standard' }
+function load(key) {
+  return JSON.parse(localStorage.getItem(key)) || { current: 'standard' }
 }
 
-function persist(state) {
-  localStorage.setItem(storageKey, JSON.stringify(state))
+function persist(key, state) {
+  localStorage.setItem(key, JSON.stringify(state))
 }
 
 export async function previewCustomer(input) {
   if (input.action === 'submit') await verify(input.document)
-  return customer(load(), input, { sample, submit: assemble }, persist)
+  const namespace = input.workspace
+    ? await crypto.subtle.digest('SHA-256', new TextEncoder().encode('claims:' + input.workspace))
+    : null
+  const key = storageKey + ':' + (namespace ? btoa(String.fromCharCode(...new Uint8Array(namespace))) : 'guest')
+  return customer(load(key), input, { sample, submit: assemble }, state => persist(key, state))
 }
 
 export function previewDesk(action, data) {
@@ -81,16 +85,20 @@ export function previewDesk(action, data) {
     return { authenticated: false }
   }
   if (!active()) throw Error('Session expired. Sign in again.')
-  const state = load()
-  const list = names.map(name => state[name]).filter(card => card?.reference)
-  if (action === 'queue') return list.sort((a, b) => a.due - b.due)
-  const card = list.find(item => item.reference === data.reference)
+  const list = Object.keys(localStorage)
+    .filter(key => key === storageKey || key.startsWith(storageKey + ':'))
+    .flatMap(key => {
+      const state = load(key)
+      return names.filter(name => state[name]?.reference).map(name => ({ key, state, card: state[name] }))
+    })
+  if (action === 'queue') return list.map(item => item.card).sort((a, b) => a.due - b.due)
+  const { key, state, card } = list.find(item => item.card.reference === data.reference) || {}
   if (!card) throw Error('File unavailable. Refresh your queue.')
   if (action === 'open') return { ...card, interest: interest(card) }
   if (action !== 'review') throw Error('Unknown action.')
   if (data.status !== card.status) throw Error('File changed. Reopen it from the queue.')
   const result = review(card, data)
   state[card.scenario] = result
-  persist(state)
+  persist(key, state)
   return result
 }

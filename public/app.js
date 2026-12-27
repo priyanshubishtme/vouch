@@ -1,5 +1,5 @@
-import { walkthrough, access } from './walkthrough.js'
-import { customerLogin, profile, signedIn } from './account.js'
+import { walkthrough, access, documents, faq } from './walkthrough.js'
+import { customerLogin, profile, signedIn, owner } from './account.js'
 import { assistant, query, silence } from './assistant-ui.js'
 import { saleForm, printCard } from './sale.js'
 
@@ -18,6 +18,7 @@ let busy = false
 
 
 async function api(action, data = {}) {
+  data = { ...data, workspace: owner() }
   if (document.documentElement.hasAttribute('data-preview')) {
     const { previewCustomer } = await import('./pages.js')
     return previewCustomer({ action, policy: card?.policy, ...data })
@@ -109,7 +110,7 @@ async function start() {
       ${link('download', 'Download certificate ↓')}
     </div>
     <details class="preflight">
-      <summary>What will Vouch check?</summary>
+      <summary>What will Claim Card check?</summary>
       <p>The registry signature, name and date are checked against the policy. The insurer also checks the nomination and account set at issue.</p>
       ${row('Nominee', card.nominee)}
       ${row('Verified account', card.account)}
@@ -118,6 +119,28 @@ async function start() {
     ${button('submit', 'Submit certificate →')}
     <label class="upload">↑ Upload and submit a signed file (.json)<input type="file" accept=".json" id="upload"></label>
     ${link('card', 'View terms or change policy')}`)
+}
+
+function agreement() {
+  const key = 'claimcard:agreement:' + sessionStorage.getItem('claimcard:name') + ':' + card.policy
+  const saved = localStorage.getItem(key)
+  show('Filing agreement', `
+    <small>Policy ${card.policy}</small>
+    <h3>${card.nominee} · Nominee</h3>
+    <p>I have checked the policy and will submit an unaltered certificate for ${card.insured}. I understand that the officer reviews the evidence and records the decision.</p>
+    <p>The verified account is ${card.account}. Hospital record access is ${card.consent ? 'authorised' : 'withheld'}. This acknowledgement does not change consent, file a claim or approve a payment.</p>
+    <p>Optional practice acknowledgement only. No legal signature is collected.</p>
+    ${saved
+      ? '<p class="identity">Acknowledged on ' + date(saved) + '</p>'
+      : '<label class="choice"><input id="agree" type="checkbox"> I have reviewed these details.</label><button id="save-agreement" class="primary" disabled>Save acknowledgement</button>'}
+    <button data-go="access" class="secondary">← Claim services</button>`)
+  if (!saved) {
+    $('#agree').onchange = e => { $('#save-agreement').disabled = !e.target.checked }
+    $('#save-agreement').onclick = () => {
+      localStorage.setItem(key, new Date().toISOString())
+      agreement()
+    }
+  }
 }
 
 function activity() {
@@ -217,7 +240,7 @@ function track() {
     ${activity()}
     ${checks()}
     ${lookup()}
-    ${link('card', 'My Claim Card')} ${link('ask', 'Ask Vouch')}`, 'tracker')
+    ${link('card', 'My Claim Card')} ${link('ask', 'Ask AI')}`, 'tracker')
 }
 
 function update(result) {
@@ -245,11 +268,11 @@ document.addEventListener('visibilitychange', refreshTracking)
 modal.addEventListener('close', silence)
 
 async function go(action, data) {
-  if (['start', 'track', 'account', 'card'].includes(action) && !signedIn()) {
+  if (['start', 'track', 'account', 'card', 'agreement'].includes(action) && !signedIn()) {
     return customerLogin(show, () => run(async () => {
       update(await api('load'))
       return go(action)
-    }), card, action)
+    }), action)
   }
   switch (action) {
     case 'account':
@@ -257,6 +280,9 @@ async function go(action, data) {
       return profile(show, card)
     case 'tour': return walkthrough(show)
     case 'access': return access(show, card)
+    case 'documents': return documents(show)
+    case 'faq': return faq(show)
+    case 'agreement': return agreement()
     case 'sale': return show('Issue a Claim Card', saleForm())
     case 'print': return printCard()
     case 'card': return openCard()

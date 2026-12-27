@@ -28,11 +28,12 @@ async function checkWidth(page, width, height) {
 
   await page.click('.bubble')
   await page.waitForSelector('#chat')
-  if (height >= 768) await page.waitForSelector('.portrait svg')
+  await page.waitForSelector('.portrait svg')
   await page.fill('#chat input', 'How much is the payout?')
   await page.keyboard.press('Enter')
   await page.waitForSelector('.question')
-  assert.match(await page.innerText('.answer'), /25,00,000/)
+  const expected = await page.locator('#account').innerText() === 'Sign in' ? /Sign in/ : /25,00,000/
+  assert.match(await page.innerText('.answer'), expected)
   await page.keyboard.press('Escape')
   if (width <= 1100) {
     assert.equal(await page.locator('nav').isVisible(), false)
@@ -47,9 +48,11 @@ async function checkWidth(page, width, height) {
   }
   await page.click('nav [data-go=card]')
   if (await page.locator('#identify').isVisible()) {
+    await page.click('#signup-tab')
+    await page.fill('[name=username]', 'tester')
+    await page.fill('[name=password]', 'practice12')
+    await page.fill('[name=confirm]', 'practice12')
     await page.click('#identify button')
-    await page.click('#fill-code')
-    await page.click('#verify button')
   }
   await page.waitForSelector('.ticket')
   assert.ok(await page.locator('dialog').evaluate(d => d.scrollWidth <= d.clientWidth))
@@ -136,7 +139,8 @@ async function checkDictation(browser, mode) {
     await page.fill('#chat input', 'Who is the nominee beneficiary?')
     await page.keyboard.press('Enter')
     await page.waitForSelector('.answer')
-    assert.match(await page.innerText('.answer'), /Meera Sharma/)
+    assert.match(await page.innerText('.answer'), /Sign in/)
+    assert.doesNotMatch(await page.innerText('.answer'), /Meera Sharma/)
     await page.click('#mic')
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => window.stopped)

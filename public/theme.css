@@ -461,3 +461,72 @@ nav [data-go=card] { border-bottom: 1px solid; padding: 3px 0 }
 [data-view=assistant] .bar svg { color: var(--action) }
 .prompts button { background: white; border-color: #e5d9e0 }
 .prompts button:hover { border-color: var(--action); color: var(--action) }
+
+.brand { white-space: nowrap; letter-spacing: -.055em }
+#navigation svg, .access svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  stroke: var(--action);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+#navigation svg { display: none }
+#home .actions [data-go=ask] {
+  display: inline-flex;
+  min-height: 46px;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e4ccd9;
+}
+.actions [data-go=ask] svg { width: 23px; height: 23px }
+.access h3 { font-size: 14px; color: var(--action); margin: 10px 0 0 }
+.access button[data-go] { display: flex; justify-content: start; align-items: center; gap: 14px }
+.access strong { display: block }
+.guide-list { padding-left: 22px }
+.guide-list li { padding-left: 4px; margin-bottom: 18px }
+.guide-list li::marker { color: var(--action); font-weight: 850 }
+.guide-list p { margin: 4px 0 }
+.faq details { padding: 10px 0; border-bottom: 1px solid var(--rule) }
+.faq details[open] summary { color: var(--action) }
+.auth-tabs { display: flex; background: var(--mist); padding: 4px; border-radius: 14px }
+.auth-tabs button { flex: 1; justify-content: center; min-height: 44px; border-radius: 10px }
+.auth-tabs [aria-pressed=true] { background: white; color: var(--action); box-shadow: 0 2px 8px #34152f12 }
+#identify [role=status] { color: var(--action) }
+#identify label { margin: 14px 0 }
+#save-agreement:disabled { opacity: .55; cursor: default }
+.portrait { display: block; width: 64px; padding: 12px; background: #e5f5ff; border-radius: 50% }
+.context button { background: white; padding: 8px 12px; border-radius: 10px; color: var(--action) }
+@media (max-width:1100px) {
+  #navigation svg { display: block }
+  #navigation > * { gap: 12px; align-items: center; justify-content: flex-start }
+  #navigation > :not(:last-child)::after { margin-left: auto }
+}
+@media (max-width:760px) {
+  #home .intro { width: 100% }
+  #home h1 { width: min(88vw,415px) }
+  #home .intro p { margin-top: 20px }
+  #home .actions { gap: 12px }
+  #home .brand { font-size: 21px }
+  .context { margin-inline: 12px }
+  .conversation { padding: 12px 16px }
+  .welcome h3 { font-size: 21px }
+  .welcome p { margin-bottom: 12px }
+  .prompts button { padding: 10px 12px }
+  #dictation { font-size: 12px }
+}
+@media (max-width:365px) {
+  #home .brand { font-size: 18px; gap: 4px }
+  #home .brand svg { width: 20px }
+  #home .actions button { padding-inline: 15px }
+  #home #account { padding-inline: 9px }
+}
+@media (max-height:690px) {
+  .portrait { width: 40px; padding: 5px }
+  .welcome p { display: none }
+  .welcome h3 { margin: 6px 0 10px }
+}

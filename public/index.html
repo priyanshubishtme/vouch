@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f1efe9">
-  <title>Vouch — Life insurance claims</title>
+  <title>Claim Card — Life insurance claims</title>
   <link rel="preload" href="/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/desk.css">
@@ -16,9 +16,21 @@
 <body>
   <a class="skip" href="#start">Skip to claim</a>
   <svg class="symbols" aria-hidden="true">
-    <symbol id="cat" viewBox="0 0 22 18">
-      <path fill="currentColor" fill-rule="evenodd" d="M2 0h2v2h2v2h2v1h6V4h2V2h2V0h2v8h2v7h-2v2h-3v1H5v-1H2v-2H0V8h2zM5 9v4h2V9zm10 0v4h2V9zm-6 4v1h1v1h2v-1h1v-1z"/>
+    <symbol id="life" viewBox="0 0 32 32">
+      <path fill="#108fc9" fill-rule="evenodd" d="M14.5 31a15 15 0 1 1 3 0V20a4.5 4.5 0 1 0-3 0Z"/>
     </symbol>
+    <symbol id="mark" viewBox="0 0 32 32">
+      <rect x="1" y="4" width="30" height="24" rx="6" fill="currentColor"/>
+      <path d="M16 23 9 16C4 10 13 6 16 12 19 6 28 10 23 16Z" fill="#ffda83"/>
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="desk" viewBox="0 0 24 24"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M12 11v3"/></symbol>
+    <symbol id="card-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8M8 16h5"/></symbol>
+    <symbol id="track" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></symbol>
+    <symbol id="sign" viewBox="0 0 24 24"><path d="M3 21h18M4 17l1-5L16 1l5 5-11 11ZM14 4l5 5"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2M12 17v.1"/></symbol>
     <symbol id="arrow" viewBox="0 0 16 16">
       <path d="M0 7h12L7 2h3l6 6-6 6H7l5-5H0z" fill="currentColor"/>
     </symbol>
@@ -26,31 +38,29 @@
   <main>
     <section id="home">
       <header>
-        <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
+        <a class="brand" href="#home"><svg><use href="#mark"/></svg>Claim Card</a>
         <span class="sbi"><strong>SBI <b>Life</b></strong><span>IdeationX 3.0<br>Concept demo</span></span>
         <button id="account" data-go="account">Sign in</button>
         <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation">
           <span></span><span></span><span></span>
         </button>
         <nav id="navigation" aria-label="Main">
-          <a href="#guide">How it works</a>
-          <button data-go="access">Claim services</button>
-          <button data-go="track">Track claim</button>
-          <a href="/officer">Officer desk</a>
-          <button data-go="card">My Claim Card ↗</button>
+          <a href="#guide"><svg><use href="#book"/></svg>How it works</a>
+          <button data-go="access"><svg><use href="#grid"/></svg>Claim services</button>
+          <a href="/officer"><svg><use href="#desk"/></svg>Officer desk</a>
+          <button data-go="card"><svg><use href="#card-icon"/></svg>My Claim Card ↗</button>
         </nav>
       </header>
       <div class="intro">
-        <h1 aria-label="Vouch AI Agent">
-          <pixel-type>VOUCH</pixel-type>
-          <pixel-type>AI AGENT</pixel-type>
+        <h1 aria-label="Claim Card">
+          <pixel-type>CLAIM</pixel-type>
+          <pixel-type>CARD</pixel-type>
         </h1>
-        <p>File a life insurance claim with one signed certificate. Follow each check, see who’s reviewing it and know when to expect a decision.</p>
+        <p>File a life insurance claim with one signed certificate. Follow every check through to the decision.</p>
         <div class="actions">
           <button class="primary" data-go="start" id="start">Start a claim</button>
-          <button data-go="ask">Ask Vouch <svg><use href="#arrow"/></svg></button>
+          <button data-go="ask"><svg><use href="#life"/></svg> Ask AI</button>
         </div>
-        <div class="facts">1 document <i></i> Human review <i></i> Verified nominee</div>
         <button class="mobile-tour" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
       </div>
       <div class="stage">
@@ -133,7 +143,7 @@
             </g>
           </g>
         </svg>
-        <button class="bubble" data-go="ask" aria-label="Ask Vouch about your claim"><span id="message">I’m your<br>Claim Card!</span><i></i></button>
+        <button class="bubble" data-go="ask" aria-label="Ask AI about your claim"><span id="message">I’m your<br>Claim Card!</span><i></i></button>
       </div>
       <button class="scroll" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
     </section>
@@ -169,13 +179,13 @@
     </section>
   </main>
   <footer>
-    <a class="brand" href="#home"><svg><use href="#cat"/></svg>Vouch</a>
+    <a class="brand" href="#home"><svg><use href="#mark"/></svg>Claim Card</a>
     <span>Independent SBI Life IdeationX concept · No live bank access or payments</span>
     <a href="#home">Back to top ↑</a>
   </footer>
   <dialog aria-labelledby="title">
     <div class="bar">
-      <svg><use href="#cat"/></svg>Vouch · Claim services
+      <svg><use href="#life"/></svg>Claim Card
       <button id="close" aria-label="Close">×</button>
     </div>
     <article></article>

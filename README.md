@@ -1,33 +1,27 @@
-# Vouch · Claim Card
+# Claim Card
 
 An independent life insurance claim concept for SBI Life IdeationX 3.0 using fictional records. The insurer prepares the card at sale. The family supplies a single signed demo death certificate. An officer reviews the evidence and signs every decision.
 
-![Vouch homepage](preview.jpg)
+![Claim Card homepage](preview.jpg)
 
 ## Public demo
 
-[Open Vouch on GitHub Pages](https://priyanshubishtme.github.io/vouch/)
+[Open Claim Card on GitHub Pages](https://priyanshubishtme.github.io/vouch/)
 
 Choose **Watch walkthrough** to start a 42-second illustrated tour. It advances every seven seconds and closes automatically. Switching tabs suspends the timer. Close it early with Escape or the × button.
 
 ### Customer sign-in
 
-Select **Sign in** or **Start a claim**. The demo uses a fictional customer ID for Meera Sharma.
+Choose **Sign in → Sign up**. Enter a fictional username and a unique practice password of at least eight characters. Select **Create account**. Return with the same username and password in the same browser. **Account → Sign out** closes this tab’s session. Each account has a separate set of fictional policy scenarios.
 
-1. Select **Get sign-in code**.
-2. Select **Use this code** or enter the six digits displayed on screen.
-3. Select **Sign in**. If you started from a claim, the certificate opens automatically.
+The browser stores a salted password verifier and keeps the active workspace key in session storage. This is a local simulation. There is no account recovery, identity verification or cross-device sync. Never enter real credentials or documents.
 
-This is a role simulation. No SMS leaves the browser, and no real identity is authenticated. **Account → Sign out** ends the customer role in that tab and keeps the sample claims available for another demonstration.
-
-On smaller screens, open the menu beside Sign in to find the Claim Card, tracking, officer desk and role guide.
-
-**Claim services** links to filing, tracking, policy details, review and the walkthrough. The walkthrough starts once per tab after a short idle period. Selecting an action first skips it.
+**Claim services** groups filing, tracking and the optional filing agreement separately from the document guide and FAQs. The walkthrough starts once per tab after a short idle period. Selecting an action first skips it.
 
 1. Choose **Start a claim**, submit the sample and note the VC reference.
 2. Open **Officer desk** and enter the public practice ID `AR-01` and password `CardDesk!27`.
 3. Review the file, enter a fictional reason, sign as Asha Rao and confirm the evidence check. Select the simulated decision.
-4. Return to **Customer view** and select **Track claim** to see the result.
+4. Return to **Customer view** and select **Claim services → Track a claim** to see the result.
 
 The public preview runs entirely in one browser. The officer password is checked in the browser and visible in the source. It provides no security for real records. Use the same browser profile for both roles. Site storage holds fictional cases and a browser-generated signing key. Clearing site data removes both. No real customer or officer credentials should be entered.
 
@@ -60,14 +54,14 @@ npm ci
 npm start
 ```
 
-Open [Vouch](http://127.0.0.1:4177). No API key, external database or build step is needed. The browser loads the fonts and artwork from the local server.
+Open [Claim Card](http://127.0.0.1:4177). No API key, external database or build step is needed. The browser loads the fonts and artwork from the local server.
 
 ## Present the demo
 
 1. Open **My Claim Card** to inspect the issued terms and consent. Use **Print card** for a paper copy.
 2. Choose **Start a claim**. Submit the sample directly or download the signed JSON and upload it unchanged.
 3. Look through **Track claim** for the filing time, deadline, checks, source references and activity.
-4. Open **Ask Vouch** and ask “What happens next?” or “Who is the nominee?” Use the microphone in a compatible browser to dictate, edit and send. Speech recognition may use an external browser service. Keep all details fictional.
+4. Open **Ask AI** and ask “What happens next?” or “Who is the nominee?” Use the microphone in a compatible browser to dictate, edit and send. Speech recognition may use an external browser service. Keep all details fictional.
 5. Open [Officer desk](http://127.0.0.1:4177/officer) in a second browser window. Sign in as `AR-01`. At first startup the server generates a random password in the ignored local file `.env.officer`. Use the value after the equals sign. Set `VOUCH_OFFICER_PASSWORD` in the server environment to override it.
 6. Search the queue for the customer's VC reference. Check the evidence and record any required investigation findings. Enter a reason, type `Asha Rao`, confirm your review and choose a decision. Use **Closed** to revisit completed cases and **Sign out** when finished.
 7. Leave **Track claim** open on the customer side to see changes within about seven seconds, or select **Refresh**. Approval creates a simulated UPI receipt addressed to the verified account. Reference lookup works within the original customer browser session.
@@ -90,7 +84,7 @@ Investigation requires signed findings before a separate decision. The deadline 
 - `claims.js` signs and verifies sample certificates, controls state changes, estimates interest and issues simulated receipts.
 - `records.js` checks fictional policy, KYC, underwriting and bank records. It skips the hospital lookup when consent is absent.
 - `assistant.js` uses a local TF-IDF nearest-neighbour intent classifier. It selects answers populated from the active claim. Its supported topics are proof, timing, amount, investigation, privacy, bank, status and late interest. It can misclassify unfamiliar questions. It has no authority to change the file.
-- `public/` contains the responsive UI, an animated Claim Card mascot, an animated SVG kitten in Ask Vouch and a six-step illustrated claim walkthrough. Reduced motion follows the browser preference.
+- `public/` contains the responsive UI, an animated Claim Card mascot, a mobile Ask AI panel and a six-step illustrated claim walkthrough. Reduced motion follows the browser preference.
 
 The default database is `demo.sqlite`. Set `VOUCH_DB` to change the path or use `:memory:` for a temporary demo. `PORT` overrides 4177. Session cookies expire after seven days. Stored demo rows remain until the database is cleared.
 

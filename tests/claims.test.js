@@ -63,5 +63,5 @@ test('assistant matches common questions and abstains on unrelated input', () =>
   assert.match(answer(clean, 'What is my claim number?'), /No claim/)
   assert.ok(answer(pending, 'what is my reference?').includes(pending.reference))
   assert.match(answer(pending, 'Can I see the receipt?'), /no payment receipt/)
-  assert.match(answer(clean, 'How do I sign in?'), /five minutes/)
+  assert.match(answer(clean, 'How do I sign in?'), /Sign up/)
 })
