@@ -1,13 +1,13 @@
 @font-face { font-family: Mono; src: url(./mono.woff2); font-display: swap }
 :root {
-  --paper: #f3f1ed;
-  --ink: #272728;
-  --quiet: #50504d;
+  --paper: #faf7f2;
+  --ink: #2c2131;
+  --quiet: #524753;
   --rule: #d3cfc7;
-  --action: #292928;
+  --action: #8f184e;
   --panel: #fdfbf7;
-  --mist: #efede8;
-  --deep: #323231;
+  --mist: #f3eaf0;
+  --deep: #291e33;
   --side: max(6vw, (100vw - 1500px)/2);
   scroll-behavior: smooth;
 }
@@ -106,12 +106,13 @@ pixel-type svg { width: 100%; height: auto; display: block }
   height: 100%;
   z-index: -1;
 }
-print-cat {
+.card-friend {
   display: block;
   position: absolute;
   left: 5%;
-  width: min(85%, 68vh);
-  bottom: 5%;
+  width: min(91%, 78vh);
+  height: auto;
+  bottom: 6%;
   transform: translateY(var(--drift));
 }
 canvas { display: block; width: 100% }
@@ -225,7 +226,7 @@ footer { padding: 44px var(--side); font-size: 13px }
   .actions { gap: 18px }
   .actions .primary { padding-inline: 20px }
   .stage { height: min(100%,76vw); top: 50%; transform: translateY(-50%) }
-  print-cat { width: 93%; bottom: 7% }
+  .card-friend { width: 93%; bottom: 7% }
   .bubble { right: 12%; top: 9% }
   .stage::after { bottom: 0 }
   footer { font-size: 12px }
@@ -253,7 +254,7 @@ footer { padding: 44px var(--side); font-size: 13px }
     top: auto;
     transform: none;
   }
-  print-cat { width: min(71vw,400px); left: 15%; bottom: 4% }
+  .card-friend { width: min(84vw,460px); left: 8%; bottom: 2% }
   .bubble { right: 10%; top: 3%; padding: 8px 13px; font-size: 13px; border-width: 2px }
   .lines { top: 1%; height: 64%; width: 74% }
   .lines i:nth-child(even) { visibility: hidden }
