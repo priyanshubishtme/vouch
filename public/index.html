@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f1efe9">
-  <title>Claim Card — Life insurance claims</title>
+  <title>LifeClaim — Life insurance claims</title>
   <link rel="preload" href="/nunito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/desk.css">
@@ -16,11 +16,8 @@
 <body>
   <a class="skip" href="#start">Skip to claim</a>
   <svg class="symbols" aria-hidden="true">
-    <symbol id="life" viewBox="0 0 32 32">
-      <path fill="#108fc9" fill-rule="evenodd" d="M14.5 31a15 15 0 1 1 3 0V20a4.5 4.5 0 1 0-3 0Z"/>
-    </symbol>
     <symbol id="mark" viewBox="0 0 32 32">
-      <rect x="1" y="4" width="30" height="24" rx="6" fill="currentColor"/>
+      <path d="M16 1 30 6v9q0 10-14 16Q2 25 2 15V6Z" fill="#8f184e"/>
       <path d="M16 23 9 16C4 10 13 6 16 12 19 6 28 10 23 16Z" fill="#ffda83"/>
     </symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol>
@@ -38,28 +35,29 @@
   <main>
     <section id="home">
       <header>
-        <a class="brand" href="#home"><svg><use href="#mark"/></svg>Claim Card</a>
-        <span class="sbi"><strong>SBI <b>Life</b></strong><span>IdeationX 3.0<br>Concept demo</span></span>
+        <a class="brand" href="#home"><svg><use href="#mark"/></svg>LifeClaim</a>
+        <span class="concept">Life insurance <b>Demo</b></span>
         <button id="account" data-go="account">Sign in</button>
         <button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation">
           <span></span><span></span><span></span>
         </button>
         <nav id="navigation" aria-label="Main">
           <a href="#guide"><svg><use href="#book"/></svg>How it works</a>
-          <button data-go="access"><svg><use href="#grid"/></svg>Claim services</button>
+          <button data-go="track"><svg><use href="#track"/></svg>Track claim</button>
+          <button data-go="access"><svg><use href="#help"/></svg>Help centre</button>
           <a href="/officer"><svg><use href="#desk"/></svg>Officer desk</a>
           <button data-go="card"><svg><use href="#card-icon"/></svg>My Claim Card ↗</button>
         </nav>
       </header>
       <div class="intro">
-        <h1 aria-label="Claim Card">
+        <h1 aria-label="LifeClaim">
+          <pixel-type>LIFE</pixel-type>
           <pixel-type>CLAIM</pixel-type>
-          <pixel-type>CARD</pixel-type>
         </h1>
         <p>File a life insurance claim with one signed certificate. Follow every check through to the decision.</p>
         <div class="actions">
           <button class="primary" data-go="start" id="start">Start a claim</button>
-          <button data-go="ask"><svg><use href="#life"/></svg> Ask AI</button>
+          <button data-go="ask"><svg><use href="#mark"/></svg> Ask AI</button>
         </div>
         <button class="mobile-tour" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
       </div>
@@ -151,26 +149,28 @@
       <div class="spread">
         <div class="sticky">
           <small>01 / 03 · How it works</small>
-          <h2>Inside a claim</h2>
+          <h2>How a claim works</h2>
           <claim-print aria-hidden="true"></claim-print>
+          <div class="chapters" aria-label="Jump to a step"></div>
         </div>
         <div class="steps">
           <article>
-            <small>01 / At issue</small>
-            <h3>Keep your Claim Card.</h3>
-            <p>When you buy cover, the insurer checks your nominee’s identity and the bank confirms their account. Your card explains what’s covered, what can stop payment and when a decision is due.</p>
+            <small>Step 1 · Before filing</small>
+            <h3>Check who’s covered</h3>
+            <p>Open My Claim Card to check the cover amount, policy dates and nominee. The insurer verifies the nominee and the bank confirms the payout account when the policy starts.</p>
             <button data-go="card">See my card ↗</button>
           </article>
           <article>
-            <small>02 / Filing</small>
-            <h3>Send one certificate.</h3>
-            <p>Submit a signed death certificate online. Your Claim Card fills in the policy and nominee details. Hospital records are checked only with consent.</p>
+            <small>Step 2 · Submit proof</small>
+            <h3>File one certificate</h3>
+            <p>Check the name and date on the signed death certificate, then submit it. Your policy supplies the rest. Save the VC reference you receive to track the claim.</p>
             <button data-go="start">Start a claim ↗</button>
+            <button data-go="documents">Document guide ↗</button>
           </article>
           <article>
-            <small>03 / Decision</small>
-            <h3>Follow each check.</h3>
-            <p>A claims officer signs the decision. The review window is 15 days for a clean claim or 45 days for an investigation. Approval sends a simulated payout to the verified nominee.</p>
+            <small>Step 3 · Review & payment</small>
+            <h3>Follow the decision</h3>
+            <p>Use Track claim to see each check, the deadline and the officer’s signed reason. Allow 15 days for a standard review or 45 days with investigation. Approved claims include a simulated payment receipt.</p>
             <button data-go="track">Track claim ↗</button>
             <button data-go="tour">Watch walkthrough ▶</button>
           </article>
@@ -179,13 +179,13 @@
     </section>
   </main>
   <footer>
-    <a class="brand" href="#home"><svg><use href="#mark"/></svg>Claim Card</a>
+    <a class="brand" href="#home"><svg><use href="#mark"/></svg>LifeClaim</a>
     <span>Independent SBI Life IdeationX concept · No live bank access or payments</span>
     <a href="#home">Back to top ↑</a>
   </footer>
   <dialog aria-labelledby="title">
     <div class="bar">
-      <svg><use href="#life"/></svg>Claim Card
+      <svg><use href="#mark"/></svg>LifeClaim
       <button id="close" aria-label="Close">×</button>
     </div>
     <article></article>

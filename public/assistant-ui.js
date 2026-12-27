@@ -78,7 +78,7 @@ export function assistant(card, show) {
     : card.filed
     ? ['What happens next?', 'When will I get paid?', 'What records are accessed?']
     : ['What documents do I need?', 'How much is my cover?', 'Who is the nominee?']
-  show('Claim Card AI', `
+  show('LifeClaim AI', `
     <div class="context">
       ${guest ? '<strong>Claims help</strong><button data-go="faq">FAQs ↗</button>' : `
         <div><strong>${card.insured}</strong><br>Policy ${card.policy}</div>
@@ -89,9 +89,9 @@ export function assistant(card, show) {
       ${history.length ? history.map(exchange).join('') : `
         <div class="welcome">
           <div class="portrait" aria-hidden="true">
-            <svg viewBox="0 0 32 32"><use href="#life"/></svg>
+            <svg viewBox="0 0 32 32"><use href="#mark"/></svg>
           </div>
-          <h3>What would you like to know?</h3>
+          <h3>How can I help with your claim?</h3>
           <p>Ask about cover, documents or the next step in your claim.</p>
           <div class="prompts">
             ${options.map(question => `<button type="button" data-question="${question}">${question}<span>↗</span></button>`).join('')}
@@ -112,10 +112,10 @@ export function assistant(card, show) {
 }
 
 function exchange([question, reply, action]) {
-  const label = { card: 'View policy', track: 'Track claim', start: 'Start a claim', account: owner() ? 'My account' : 'Sign in or sign up', access: 'Claim services' }[action]
+  const label = { card: 'View policy', track: 'Track claim', start: 'Start a claim', account: owner() ? 'My account' : 'Sign in or sign up', access: 'Help centre' }[action]
 
   return `<div class="question">${escape(question)}</div>
-    <div class="answer"><svg><use href="#life"/></svg><span>${escape(reply)}
+    <div class="answer"><svg><use href="#mark"/></svg><span>${escape(reply)}
       <button class="reply-action" data-go="${action}">${label} →</button></span></div>`
 }
 

@@ -15,14 +15,9 @@ const service = (action, icon, title, hint) => `
     <span><strong>${title}</strong>${hint}</span>
   </button>`
 
-export function access(show, card) {
-  show('Claim services', `
+export function access(show) {
+  show('Help centre', `
     <div class="access">
-      <h3>File & follow up</h3>
-      ${card?.filed ? '' : service('start', 'file', 'File a claim', 'Review the signed certificate')}
-      ${service('track', 'track', 'Track a claim', 'Search by reference or check a decision')}
-      ${service('agreement', 'sign', 'Filing agreement', 'Review and save your acknowledgement')}
-      <h3>Guides & answers</h3>
       ${service('documents', 'book', 'Document guide', 'What to prepare and how to submit it')}
       ${service('faq', 'help', 'Frequently asked questions', 'Cover, payment and deadlines')}
     </div>`, 'access')
@@ -37,7 +32,7 @@ export function documents(show) {
       <li><strong>Keep your reference</strong><p>Save the VC number to follow the checks, officer decision and any simulated payment receipt.</p></li>
     </ol>
     <button class="primary" data-go="start">Continue to filing →</button>
-    <button class="secondary" data-go="access">← Claim services</button>`)
+    <button class="secondary" data-go="access">← Help centre</button>`)
 }
 
 export function faq(show) {
@@ -54,7 +49,7 @@ export function faq(show) {
   show('Frequently asked questions', `
     <div class="faq">${questions.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
     <button class="primary" data-go="ask">Ask AI →</button>
-    <button class="secondary" data-go="access">← Claim services</button>`)
+    <button class="secondary" data-go="access">← Help centre</button>`)
 }
 
 let disposeTour

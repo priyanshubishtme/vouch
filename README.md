@@ -1,27 +1,27 @@
-# Claim Card
+# LifeClaim
 
 An independent life insurance claim concept for SBI Life IdeationX 3.0 using fictional records. The insurer prepares the card at sale. The family supplies a single signed demo death certificate. An officer reviews the evidence and signs every decision.
 
-![Claim Card homepage](preview.jpg)
+![LifeClaim homepage](preview.jpg)
 
 ## Public demo
 
-[Open Claim Card on GitHub Pages](https://priyanshubishtme.github.io/vouch/)
+[Open LifeClaim on GitHub Pages](https://priyanshubishtme.github.io/vouch/)
 
 Choose **Watch walkthrough** to start a 42-second illustrated tour. It advances every seven seconds and closes automatically. Switching tabs suspends the timer. Close it early with Escape or the × button.
 
 ### Customer sign-in
 
-Choose **Sign in → Sign up**. Enter a fictional username and a unique practice password of at least eight characters. Select **Create account**. Return with the same username and password in the same browser. **Account → Sign out** closes this tab’s session. Each account has a separate set of fictional policy scenarios.
+Choose **Sign in → Sign up**. Choose a fictional username or generate a temporary email alias. Save the alias for later sign-in. It has no inbox. Use a unique practice password of at least eight characters. Select **Create account**. Return with the same username and password in the same browser. **Account → Sign out** closes this tab’s session. Each account has a separate set of fictional policy scenarios.
 
 The browser stores a salted password verifier and keeps the active workspace key in session storage. This is a local simulation. There is no account recovery, identity verification or cross-device sync. Never enter real credentials or documents.
 
-**Claim services** groups filing, tracking and the optional filing agreement separately from the document guide and FAQs. The walkthrough starts once per tab after a short idle period. Selecting an action first skips it.
+**Start a claim** includes an optional filing agreement. **Track claim** is available in the main navigation. **Help centre** contains the document guide and FAQs. The walkthrough starts on first visit and replays on a page refresh. Selecting an action first skips it.
 
 1. Choose **Start a claim**, submit the sample and note the VC reference.
 2. Open **Officer desk** and enter the public practice ID `AR-01` and password `CardDesk!27`.
 3. Review the file, enter a fictional reason, sign as Asha Rao and confirm the evidence check. Select the simulated decision.
-4. Return to **Customer view** and select **Claim services → Track a claim** to see the result.
+4. Return to **Customer view** and select **Track claim** to see the result.
 
 The public preview runs entirely in one browser. The officer password is checked in the browser and visible in the source. It provides no security for real records. Use the same browser profile for both roles. Site storage holds fictional cases and a browser-generated signing key. Clearing site data removes both. No real customer or officer credentials should be entered.
 
@@ -54,7 +54,7 @@ npm ci
 npm start
 ```
 
-Open [Claim Card](http://127.0.0.1:4177). No API key, external database or build step is needed. The browser loads the fonts and artwork from the local server.
+Open [LifeClaim](http://127.0.0.1:4177). No API key, external database or build step is needed. The browser loads the fonts and artwork from the local server.
 
 ## Present the demo
 

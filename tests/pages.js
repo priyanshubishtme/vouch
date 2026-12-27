@@ -45,23 +45,30 @@ async function exercise(width, height, scenario) {
     assert.equal(await page.getAttribute('#menu', 'aria-expanded'), 'true')
   }
   await page.click('[data-go=access]')
-  assert.equal(await page.locator('.access svg').count(), 5)
+  assert.equal(await page.locator('.access svg').count(), 2)
   await page.click('.access [data-go=faq]')
   await page.click('.faq summary')
   await page.waitForSelector('.faq details[open] p')
   await page.click('dialog [data-go=access]')
   await page.click('.access [data-go=documents]')
   await page.waitForSelector('.guide-list')
-  await page.click('dialog [data-go=access]')
-  await page.click('.access [data-go=agreement]')
+  await page.click('dialog [data-go=start]')
+  let alias
   async function credentials(username, create = false, password = 'practice12') {
     if (create) await page.click('#signup-tab')
-    await page.fill('#identify [name=username]', username)
+    if (create && username === 'first') {
+      await page.click('#alias')
+      alias = await page.inputValue('#identify [name=username]')
+      assert.ok(alias.endsWith('@demo.invalid'))
+    } else {
+      await page.fill('#identify [name=username]', username === 'first' ? alias : username)
+    }
     await page.fill('#identify [name=password]', password)
     if (create) await page.fill('[name=confirm]', password)
     await page.click('#identify button')
   }
   await credentials('first', true)
+  await page.click('[data-go=agreement]')
   await page.check('#agree')
   await page.click('#save-agreement')
   await page.getByText('Acknowledged on', {exact: false}).waitFor()
@@ -115,8 +122,7 @@ async function exercise(width, height, scenario) {
   await page.getByText('Simulated transfer', { exact: false }).waitFor()
   await page.click('header a.brand')
   if (width <= 1100) await page.click('#menu')
-  await page.click('nav [data-go=access]')
-  await page.click('.access [data-go=track]')
+  await page.click('nav [data-go=track]')
   await page.waitForSelector('.receipt')
   assert.equal(await page.innerText('#reference'), ref)
   await page.click('dialog [data-go=ask]')
@@ -144,6 +150,9 @@ async function exercise(width, height, scenario) {
   await credentials('first')
   await page.waitForSelector('.receipt')
   assert.equal(await page.innerText('#reference'), ref)
+  await page.evaluate(() => { location.hash = 'home' })
+  await page.reload()
+  await page.waitForSelector('.tour[data-step="1"]')
   await page.close()
   console.log('Passed', scenario, width, url)
 }

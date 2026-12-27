@@ -530,3 +530,92 @@ nav [data-go=card] { border-bottom: 1px solid; padding: 3px 0 }
   .welcome p { display: none }
   .welcome h3 { margin: 6px 0 10px }
 }
+
+.concept {
+  margin: 0 auto 0 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--rule);
+  color: var(--quiet);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.concept b {
+  background: #f3e3e9;
+  color: #841843;
+  border-radius: 30px;
+  padding: 3px 9px;
+  margin-left: 5px;
+  font-size: 12px;
+}
+.portrait { background: #f6e5ec }
+#home .brand svg, .portrait svg { aspect-ratio: 1 }
+.chapters { display: flex; gap: 10px; margin-top: 28px }
+.chapters button {
+  font-weight: 750;
+  color: #ede1ef;
+  border-top: 3px solid #765b74;
+  min-height: 46px;
+  padding-inline: 12px;
+}
+.chapters [aria-current=step] { color: #ffda83; border-color: currentColor }
+.chapter-art { display: none }
+.steps article small { color: #ffda83; font-weight: 800 }
+.steps article h3 { letter-spacing: -.025em }
+.steps button { font-weight: 800; padding: 8px 0; margin-top: 10px }
+.sticky { top: 6vh }
+.paper { border-radius: 16px }
+@media screen {
+  dialog:is([data-view=signin],[data-view=policy]) {
+    background: linear-gradient(150deg,#fff4f7,#fffdf9 45%);
+    border-radius: 24px;
+  }
+  dialog[data-view=signin] { width: min(460px,94vw) }
+  #identify label, .policy-select { font-weight: 750 }
+  #identify input, #scenario {
+    border-radius: 12px;
+    background: white;
+    border: 1px solid #cdbbc8;
+    padding: 12px;
+    color: var(--ink);
+    font-weight: 550;
+  }
+  #identify input:focus, #scenario:focus { outline: 2px solid var(--action); outline-offset: 2px }
+  #identify p { font-size: 14px }
+  #alias { color: var(--action); min-height: 44px; margin-top: 6px }
+  #alias-note { font-size: 13px; text-transform: none; letter-spacing: normal; color: var(--quiet) }
+  .ticket.cover-card {
+    padding: clamp(16px,4vw,26px);
+    border-radius: 20px;
+    box-shadow: 0 12px 24px #46193920;
+  }
+  .cover-card h3 { border: none; font-size: clamp(30px,6vw,40px); letter-spacing: -.04em; padding-bottom: 0 }
+  .period { font-size: 14px; color: #ffedce; margin-bottom: 14px }
+  .cover-card .row { padding: 8px 0; font-size: 15px }
+  .cover-card .row span { color: #f4dae7 }
+  .policy-terms { border: 1px solid #e6d6dd; border-radius: 14px; padding: 10px 14px; background: white }
+  .policy-terms summary { color: var(--action) }
+}
+@media (max-width:1200px) {
+  .concept { font-size: 0; padding: 0; border: none; margin-left: 6px }
+  .concept b { font-size: 12px }
+}
+@media (max-width:760px) {
+  .chapters, .sticky claim-print, .sticky small { display: none }
+  .sticky h2 { margin: 0 0 24px }
+  .chapter-art { display: block; margin: 0 auto 18px; width: min(100%,320px) }
+  .chapter-art svg { width: 100%; height: auto }
+  .steps article { padding-block: 26px }
+  .steps article h3 { margin: 10px 0 14px }
+  .steps article p { margin: 0 }
+  .concept { margin: 0 }
+  .concept b { margin: 0 }
+  .cover-card .row { font-size: 14px }
+  .period { font-size: 13px }
+  .identity { overflow-wrap: anywhere }
+}
+@media (max-width:365px) {
+  .concept b { font-size: 10px; padding-inline: 6px }
+  #identify input { padding: 10px }
+  #identify label { margin: 8px 0 }
+  .policy-terms summary { font-size: 14px }
+}

@@ -67,18 +67,20 @@ export function customerLogin(show, resume, action, signup = false) {
     start: 'File a claim', track: 'Track a claim', card: 'My Claim Card',
     agreement: 'Filing agreement', account: 'My account'
   }
-  show(signup ? 'Create your account' : 'Sign in', `
+  show(signup ? 'Create account' : 'Sign in', `
     <div class="auth-tabs">
       <button id="login-tab" aria-pressed="${!signup}">Sign in</button>
       <button id="signup-tab" aria-pressed="${signup}">Sign up</button>
     </div>
+    ${signup ? '<button id="alias" type="button">Generate a temporary email ↗</button>' : ''}
     <form id="identify">
       <p>Continue to <strong>${purpose[action]}</strong>. Use a unique practice login for this browser only.</p>
-      <label>Username
-        <input required name="username" pattern="[A-Za-z0-9_]{3,32}" maxlength="32" autocomplete="off"
-          placeholder="e.g. river_21" title="Use 3–32 letters, numbers or underscores">
+      <label>Username or temporary email
+        <input required name="username" maxlength="64" autocomplete="off" autocapitalize="none"
+          spellcheck="false" placeholder="e.g. river_21">
       </label>
-      <label>Password
+      <small id="alias-note" hidden>Keep this address for sign-in. It has no inbox.</small>
+      <label class="password-field">Password
         <input type="password" required name="password" minlength="8" maxlength="128"
           autocomplete="off" placeholder="At least 8 characters">
       </label>
@@ -89,6 +91,13 @@ export function customerLogin(show, resume, action, signup = false) {
   document.querySelector('#login-tab').onclick = () => customerLogin(show, resume, action)
   document.querySelector('#signup-tab').onclick = () => customerLogin(show, resume, action, true)
   const form = document.querySelector('#identify')
+  if (signup) document.querySelector('#alias').onclick = () => {
+    const input = form.elements.username
+    input.value = crypto.randomUUID().slice(0, 8) + '@demo.invalid'
+    document.querySelector('#alias-note').hidden = false
+    input.select()
+    document.querySelector('#alias').textContent = 'Generate another address ↗'
+  }
   form.onsubmit = async event => {
     event.preventDefault()
     event.stopPropagation()
@@ -96,11 +105,13 @@ export function customerLogin(show, resume, action, signup = false) {
     const submit = form.querySelector('button')
     if (submit.disabled) return
     const { username, password, confirm } = Object.fromEntries(new FormData(form))
-    const name = username.toLowerCase()
+    const name = username.trim().toLowerCase()
     const key = accountKey(name)
     submit.disabled = true
     status.textContent = 'Checking account…'
     try {
+      if (!/^(?:[a-z0-9_]{3,32}|[a-f0-9]{8}@demo[.]invalid)$/.test(name))
+        throw Error('Use 3–32 letters, numbers or underscores, or generate a temporary email in Sign up.')
       const stored = JSON.parse(localStorage.getItem(key))
       if (signup && password !== confirm) throw Error('Passwords do not match.')
       if (signup && stored) throw Error('Username already registered. Sign in or choose another.')
@@ -135,7 +146,7 @@ export function profile(show, card) {
       <button data-go="card">My Claim Card <span>↗</span></button>
       <button data-go="start">${card.filed ? 'View current claim' : 'Start a claim'} <span>↗</span></button>
       <button data-go="track">Find a claim by reference <span>↗</span></button>
-      <button data-go="access">Claim services <span>↗</span></button>
+      <button data-go="access">Help centre <span>↗</span></button>
     </div>
     <p>Signing out ends this session. Claims stay on this device.</p>
     <button id="signout" class="secondary">Sign out</button>`, 'account')
@@ -144,6 +155,7 @@ export function profile(show, card) {
     sessionStorage.removeItem(sessionKey)
     sessionStorage.removeItem('claimcard:name')
     syncLabel()
+    sessionStorage.setItem('lifeclaim:signout', '1')
     location.reload()
   }
 }
