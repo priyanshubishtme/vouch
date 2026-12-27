@@ -8,7 +8,7 @@ An independent life insurance claim concept for SBI Life IdeationX 3.0 using fic
 
 [Open Vouch on GitHub Pages](https://priyanshubishtme.github.io/vouch/)
 
-Choose **Watch walkthrough** for six illustrated scenes. It opens paused. Select Play to advance automatically, or use Back, Next and the arrow keys. Closing the tour stops playback.
+Choose **Watch walkthrough** to start a 42-second illustrated tour. It advances every seven seconds and closes automatically. Switching tabs suspends the timer. Close it early with Escape or the × button.
 
 ### Customer sign-in
 
