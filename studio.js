@@ -3,49 +3,6 @@ import { figures } from './figures.js'
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const clamp = value => Math.max(0, Math.min(1, value))
 
-// Each glyph is seven rows of six bits. Draw a single crisp outline per line.
-const letters = {
-  F: [63, 48, 48, 62, 48, 48, 48],
-  L: [48, 48, 48, 48, 48, 48, 63],
-  M: [51, 63, 63, 51, 51, 51, 51],
-  R: [62, 51, 51, 62, 60, 54, 51],
-  D: [60, 54, 51, 51, 51, 54, 60],
-  V: [51, 51, 51, 51, 51, 30, 12],
-  O: [30, 51, 51, 51, 51, 51, 30],
-  U: [51, 51, 51, 51, 51, 51, 30],
-  C: [30, 51, 48, 48, 48, 51, 30],
-  H: [51, 51, 51, 63, 51, 51, 51],
-  A: [12, 30, 51, 51, 63, 51, 51],
-  I: [63, 12, 12, 12, 12, 12, 63],
-  G: [30, 51, 48, 55, 51, 51, 30],
-  E: [63, 48, 48, 62, 48, 48, 63],
-  N: [51, 51, 59, 63, 55, 51, 51],
-  T: [63, 12, 12, 12, 12, 12, 12]
-}
-
-class PixelType extends HTMLElement {
-  connectedCallback() {
-    let x = 0
-    let path = ''
-    for (const letter of this.textContent) {
-      if (letter === ' ') {
-        x += 3
-        continue
-      }
-      letters[letter].forEach((row, y) => {
-        for (let bit = 0; bit < 6; bit++) {
-          if (row & (32 >> bit)) path += 'M' + (x + bit) + ' ' + y + 'h1v1h-1z'
-        }
-      })
-      x += 7
-    }
-    this.innerHTML = `<svg aria-hidden="true" viewBox="0 0 ${x - 1} 7" shape-rendering="crispEdges">
-      <path fill="currentColor" d="${path}"/>
-    </svg>`
-  }
-}
-customElements.define('pixel-type', PixelType)
-
 class ClaimPrint extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `

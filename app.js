@@ -386,24 +386,9 @@ const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload
 const signedOut = sessionStorage.getItem('lifeclaim:signout')
 sessionStorage.removeItem('lifeclaim:signout')
 if ((!signedOut && reloaded) || (!sessionStorage.getItem(tourKey) && !signedIn() && (!location.hash || location.hash === '#home'))) {
-  const controller = new AbortController()
-  let timer
-  function cancelWelcome() {
-    controller.abort()
-    clearTimeout(timer)
-    sessionStorage.setItem(tourKey, 'seen')
-  }
-  function scheduleWelcome() {
-    clearTimeout(timer)
-    if (document.hidden) return
-    timer = setTimeout(() => {
-      cancelWelcome()
-      if (!modal.open && !busy) walkthrough(show)
-    }, 1300)
-  }
-  for (const type of ['pointerdown', 'keydown', 'wheel']) {
-    window.addEventListener(type, cancelWelcome, { signal: controller.signal, passive: true })
-  }
-  document.addEventListener('visibilitychange', scheduleWelcome, { signal: controller.signal })
-  scheduleWelcome()
+  sessionStorage.setItem(tourKey, 'seen')
+  modal.addEventListener('close', () => document.body.classList.remove('opening'), { once: true })
+  walkthrough(show)
+} else {
+  document.body.classList.remove('opening')
 }

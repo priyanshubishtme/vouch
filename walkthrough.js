@@ -61,10 +61,14 @@ export function walkthrough(show) {
       <div class="scene"></div>
       <div class="narration" aria-live="polite"></div>
     </section>
-    <div class="segments" aria-hidden="true"></div>`, 'tour')
+    <div class="tour-actions">
+      <div class="segments" aria-hidden="true"></div>
+      <button id="tour-next" class="primary" type="button">Next →</button>
+    </div>`, 'tour')
   const dialog = document.querySelector('dialog')
   const tour = dialog.querySelector('.tour')
   const progress = dialog.querySelector('.segments')
+  const next = dialog.querySelector('#tour-next')
   const duration = 7000
   dialog.style.setProperty('--scene-time', duration + 'ms')
   const lifetime = new AbortController()
@@ -92,19 +96,24 @@ export function walkthrough(show) {
   function schedule() {
     if (document.hidden) return
     started = performance.now()
-    timer = setTimeout(() => {
-      if (!dialog.open || !tour.isConnected) return
-      if (current + 1 === steps.length) {
-        stop()
-        dialog.close()
-        return
-      }
-      render(current + 1)
-    }, remaining)
+    timer = setTimeout(advance, remaining)
   }
+
+  function advance() {
+    clearTimeout(timer)
+    if (!dialog.open || !tour.isConnected) return
+    if (current + 1 === steps.length) {
+      stop()
+      dialog.close()
+      return
+    }
+    render(current + 1)
+  }
+  next.addEventListener('click', advance, options)
 
   function render(index) {
     current = index
+    next.textContent = index === steps.length - 1 ? 'Finish →' : 'Next →'
     remaining = duration
     const [role, title, copy] = steps[index]
     tour.dataset.step = index + 1
