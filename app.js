@@ -1,7 +1,8 @@
 import { walkthrough, access, documents, faq } from './walkthrough.js'
 import { customerLogin, profile, signedIn, owner } from './account.js'
 import { assistant, query, silence } from './assistant-ui.js'
-import { saleForm, printCard } from './sale.js'
+import { validName } from './plans.js'
+import { saleForm, printCard, comparePlans } from './sale.js'
 
 const $ = selector => document.querySelector(selector)
 const modal = $('dialog')
@@ -36,6 +37,7 @@ async function api(action, data = {}) {
 function show(title, html, view = 'standard') {
   silence()
   modal.dataset.view = view
+  $('#back-account').hidden = !signedIn() || ['account', 'tour', 'assistant'].includes(view)
   content.innerHTML = `<h2 id="title">${title}</h2>` + html
   if (!modal.open) modal.showModal()
   $('#title').tabIndex = -1
@@ -44,12 +46,14 @@ function show(title, html, view = 'standard') {
 }
 
 function summary() {
+  const plan = card.purchased.find(item => item.id === card.scenario)
   return `<section class="ticket cover-card">
     <div class="ticket-head">
       <small>Life cover · ${card.policy}</small>
       <span class="gold-chip" aria-hidden="true"></span>
     </div>
     <h3>${money(card.amount)}</h3>
+    ${plan ? `<div>${plan.name} · ${plan.years} years · ${money(plan.premium)}/month</div>` : ''}
     <div class="period">${date(card.sold)} – ${date(card.ends)}</div>
     ${row('Insured', card.insured)}
     ${row('Nominee', card.nominee)}
@@ -65,13 +69,14 @@ function openCard() {
         <option value="standard">Standard · 214788301</option>
         <option value="recent">Recent · 214788302</option>
         <option value="large">High value · 214788303</option>
-        ${card.hasCustom ? '<option value="custom">Newly issued cover</option>' : ''}
+        ${card.purchased.map(plan => `<option value="${plan.id}">${plan.name} · ${plan.policy}</option>`).join('')}
       </select>
     </label>
     ${summary()}
     <details class="policy-terms">
       <summary>Coverage, exclusions &amp; deadlines</summary>
       <h3>What’s covered?</h3>
+      <p>Life cover pays the full benefit after death from illness or accident. Hospital bills, disability and survival to maturity are excluded.</p>
       <p>Death during active cover from ${date(card.sold)} until ${date(card.ends)}. The verified nominee receives the benefit after officer approval.</p>
       <h3>What could stop payment?</h3>
       <p>Death outside the coverage period is excluded. Unpaid premiums, missing disclosures or a listed exclusion can affect a real policy. This demo checks the coverage dates and flags possible non-disclosure within three years.</p>
@@ -85,11 +90,12 @@ function openCard() {
     </details>
     ${card.filed ? button('track', 'Track claim') + link('confirm', 'Reset claim') : button('start', 'Start a claim')}
     ${link('print', 'Print card')}
-    ${card.hasCustom ? '' : link('sale', 'Issue a new policy')}`, 'policy')
+    ${link('plans', 'Compare plans')}`, 'policy')
   $('#scenario').value = card.scenario
 }
 
 let signedCertificate
+const draftNames = new Map()
 async function start() {
   if (card.filed) return track()
   const source = await api('sample')
@@ -117,10 +123,16 @@ async function start() {
       ${row('Verified account', card.account)}
       ${row('Hospital records', card.consent ? 'Consent granted' : 'No access')}
     </details>
+    <label>Full name of the person filing
+      <input id="claimant" maxlength="64" required autocomplete="off" placeholder="Use a fictional full name">
+    </label>
+    <p>This name appears on the claim. Payment still goes to the verified nominee.</p>
     ${link('agreement', 'Review filing agreement')}
     ${button('submit', 'Submit certificate →')}
     <label class="upload">↑ Upload and submit a signed file (.json)<input type="file" accept=".json" id="upload"></label>
     ${link('card', 'View terms or change policy')}`)
+  $('#claimant').value = draftNames.get(card.policy) || ''
+  $('#claimant').oninput = event => draftNames.set(card.policy, event.target.value)
 }
 
 function agreement() {
@@ -197,7 +209,7 @@ function progress() {
 
 function lookup() {
   return `<details class="lookup" ${card.filed ? '' : 'open'}>
-    <summary>Find a claim by reference</summary>
+    <summary>Check claim status</summary>
     <p>Use the VC number you received when filing in this browser.</p>
     <form id="lookup">
       <input name="reference" aria-label="Claim reference" placeholder="VC-XXXXXXXX" maxlength="16" required>
@@ -235,6 +247,7 @@ function track() {
       <p>${explanation[card.status]}</p>
     </div>
     ${receipt()}
+    ${row('Filed by', escape(card.claimant || card.nominee))}
     ${row('Filed', date(card.filed))}
     ${row(card.days + '-day deadline', date(card.due))}
     ${row('Estimated late interest', money(card.interest))}
@@ -270,10 +283,10 @@ document.addEventListener('visibilitychange', refreshTracking)
 modal.addEventListener('close', silence)
 
 async function go(action, data) {
-  if (['start', 'track', 'account', 'card', 'agreement'].includes(action) && !signedIn()) {
+  if (['start', 'track', 'account', 'card', 'agreement', 'sale'].includes(action) && !signedIn()) {
     return customerLogin(show, () => run(async () => {
       update(await api('load'))
-      return go(action)
+      return go(action, data)
     }), action)
   }
   switch (action) {
@@ -285,7 +298,12 @@ async function go(action, data) {
     case 'documents': return documents(show)
     case 'faq': return faq(show)
     case 'agreement': return agreement()
-    case 'sale': return show('Issue a Claim Card', saleForm())
+    case 'plans':
+      update(await api('load'))
+      return show('Compare life insurance', comparePlans(card), 'plans')
+    case 'sale':
+      if (card.purchased.some(item => item.id === data)) return go('switch', { scenario: data })
+      return show('Issue a Claim Card', saleForm(data))
     case 'print': return printCard()
     case 'card': return openCard()
     case 'start': return start()
@@ -309,7 +327,12 @@ async function go(action, data) {
       return
     }
     case 'submit':
-      data = { document: data ?? signedCertificate }
+      const claimant = $('#claimant').value.trim()
+      if (!validName(claimant)) {
+        $('#claimant').focus()
+        throw Error('Enter your full name before submitting a certificate.')
+      }
+      data = { document: data ?? signedCertificate, claimant }
   }
   update(await api(action, data))
   if (['switch', 'reset', 'issue'].includes(action)) openCard()
@@ -341,6 +364,7 @@ async function run(task) {
 
 document.addEventListener('click', event => {
   const target = event.target.closest('button')
+  if (target?.dataset.plan) return run(() => go('sale', target.dataset.plan))
   if (target?.dataset.question) return run(() => query(target.dataset.question, card, api))
   if (target?.dataset.reference) return run(() => go('lookup', { reference: target.dataset.reference }))
   const action = event.target.closest('[data-go]')?.dataset.go
@@ -350,18 +374,23 @@ document.addEventListener('click', event => {
   } else if (action) run(() => go(action))
 })
 $('#close').onclick = () => modal.close()
-modal.onchange = event => run(async () => {
-  if (event.target.id === 'scenario') return go('switch', { scenario: event.target.value })
-  const file = event.target.files?.[0]
+modal.onchange = event => {
+  if (!['scenario', 'upload'].includes(event.target.id)) return
+  return run(() => handlePolicyChange(event.target))
+}
+
+async function handlePolicyChange(target) {
+  if (target.id === 'scenario') return go('switch', { scenario: target.value })
+  const file = target.files?.[0]
   if (!file) return
-  event.target.value = ''
+  target.value = ''
   if (file.size > 4096) throw Error('Choose a small demo certificate.')
   const raw = await file.text()
   let data
   try { data = JSON.parse(raw) } catch { throw Error('Choose a valid demo JSON file.') }
   if (!data?.proof || !data.signature) throw Error('Missing signed proof.')
   await go('submit', data)
-})
+}
 modal.addEventListener('click', event => {
   if (event.target !== modal) return
   const box = modal.getBoundingClientRect()

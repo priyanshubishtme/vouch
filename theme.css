@@ -652,3 +652,56 @@ nav [data-go=card] { border-bottom: 1px solid; padding: 3px 0 }
   #identify label { margin: 8px 0 }
   .policy-terms summary { font-size: 14px }
 }
+#back-account[hidden] { display: none }
+#back-account { color: var(--action); font-size: 14px; margin-left: auto; min-height: 40px }
+#back-account:not([hidden]) + #close { margin-left: 0 }
+#home .buy {
+  display: flex;
+  margin-top: 16px;
+  color: var(--action);
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
+  min-height: 44px;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 3px 10px;
+}
+.buy span { font-size: 14px; color: var(--quiet); font-weight: 550 }
+#home .intro p { margin-top: clamp(20px,4vh,42px); max-width: 45ch }
+#home .actions { margin-top: 22px }
+.totals { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 16px 0 }
+.totals div { background: var(--mist); border-radius: 12px; font-size: 13px; padding: 12px }
+.totals strong { display: block; color: var(--action); font-size: 24px }
+.plans { display: grid; gap: 10px; margin-block: 20px }
+.plans button {
+  text-align: left;
+  background: white;
+  padding: 16px;
+  border: 1px solid #e5d7dd;
+  border-radius: 16px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.plans button:hover { border-color: var(--action); background: var(--mist); text-decoration: none }
+.plans strong { display: block; font-size: 19px }
+.plans button span:last-child { color: var(--action); font-weight: 850 }
+.terms { border-left: 3px solid #eda73b; padding-left: 16px }
+#identify select { border-radius: 12px; border: 1px solid #cdbbc8; font-weight: 500 }
+#password-check { color: var(--quiet) }
+@media (max-width: 760px) {
+  #guide .sticky { position: static; height: auto; padding: 36px 0 0 }
+  #guide .steps article { color: var(--paper) }
+  #home .intro p { font-size: 16px }
+  #home .buy { margin-top: 10px }
+  #home .mobile-tour { margin-top: 0 }
+  .plans button { flex-wrap: wrap; gap: 6px }
+  .totals div { padding: 8px; font-size: 12px }
+  .account-links button { flex-wrap: wrap; text-align: left }
+}
+@media (max-width: 365px) {
+  #back-account { font-size: 12px }
+  dialog:not([data-view=assistant]) .bar { gap: 5px }
+}
+dialog { scroll-padding-top: 76px }
+dialog article button, dialog input { scroll-margin-block: 12px }

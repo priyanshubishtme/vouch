@@ -1,3 +1,4 @@
+import { scenarios as names } from './plans.js'
 // GitHub Pages runs only the fictional walkthrough. No keys or accounts
 // from the server are used. This adapter keeps each browser's demo separate.
 import { customer } from './customer.js'
@@ -6,7 +7,6 @@ import { record, assemble, review, interest } from './claim-core.js'
 const storageKey = 'vouch:ideationx:claims:1'
 const roleKey = 'vouch:ideationx:officer:v2'
 const active = () => Number(sessionStorage.getItem(roleKey)) > Date.now()
-const names = ['standard', 'recent', 'large', 'custom']
 const encode = proof => new TextEncoder().encode(JSON.stringify(proof))
 const algorithm = { name: 'ECDSA', hash: 'SHA-256' }
 let keyPair
