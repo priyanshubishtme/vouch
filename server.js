@@ -40,6 +40,8 @@ const assets = new Map([
   ['/app.js', ['text/javascript', 'public/app.js']],
   ['/sale.js', ['text/javascript', 'public/sale.js']],
   ['/kitten.png', ['image/png', 'public/kitten.png']],
+  ...['fraunces', 'dm-sans'].map(name => ['/' + name + '.woff2',
+    ['font/woff2', 'node_modules/@fontsource-variable/' + name + '/files/' + name + '-latin-wght-normal.woff2']]),
   ['/nunito.woff2', ['font/woff2', 'node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2']],
   ['/mono.woff2', ['font/woff2', 'node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2']],
 ])

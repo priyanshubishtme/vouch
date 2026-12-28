@@ -11,7 +11,14 @@ async function exercise(width, height) {
   page.setDefaultTimeout(5000)
   await page.goto(url, { waitUntil: 'networkidle' })
   await page.waitForSelector('.tour[data-step="1"]')
-  await page.keyboard.press('Escape')
+  assert.equal(await page.locator('#home').isVisible(), false)
+  for (let i = 1; i <= 5; i++) {
+    await page.click('#tour-next')
+    await page.waitForSelector('.tour[data-step="' + (i + 1) + '"]')
+  }
+  assert.match(await page.innerText('#tour-next'), /Finish/)
+  await page.click('#tour-next')
+  await page.waitForSelector('#home')
   await page.evaluate(() => { location.hash = 'home' })
   await page.reload()
   await page.waitForSelector('.tour[data-step="1"]')
@@ -21,7 +28,7 @@ async function exercise(width, height) {
   const open = () => page.locator('#home [data-go=tour]:visible').evaluate(el => el.click())
   const step = async number => {
     assert.equal(await page.getAttribute('.tour', 'data-step'), String(number))
-    assert.equal(await page.locator('dialog button').count(), 1)
+    assert.equal(await page.locator('dialog button').count(), 2)
     assert.ok(await page.locator('dialog').evaluate(d =>
       d.scrollWidth <= d.clientWidth && d.scrollHeight <= d.clientHeight + 1))
     assert.equal(await page.locator('.segments .filled').count(), number - 1)

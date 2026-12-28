@@ -16,7 +16,7 @@ Choose **Sign in → Sign up**. Choose a fictional username or generate a tempor
 
 The browser stores a salted password verifier and keeps the active workspace key in session storage. This is a local simulation. There is no account recovery, identity verification or cross-device sync. Never enter real credentials or documents.
 
-**Start a claim** includes an optional filing agreement. **Track claim** is available in the main navigation. **Help centre** contains the document guide and FAQs. The walkthrough starts on first visit and replays on a page refresh. Selecting an action first skips it.
+**Start a claim** includes an optional filing agreement. **Track claim** is available in the main navigation. **Help centre** contains the document guide and FAQs. The walkthrough appears before the homepage on first visit and refresh. Choose Next to advance immediately, Finish to enter the site or × to skip.
 
 1. Choose **Start a claim**, submit the sample and note the VC reference.
 2. Open **Officer desk** and enter the public practice ID `AR-01` and password `CardDesk!27`.

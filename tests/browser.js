@@ -46,6 +46,7 @@ try {
       await click('[data-go=refresh]')
     }
     await page.goto('http://127.0.0.1:' + port, { waitUntil: 'networkidle' })
+    await page.click('#close')
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
     if (width <= 1100) await click('#menu')
     await click('header [data-go=card]')
@@ -86,6 +87,7 @@ try {
     await sign('pay')
     await check('UPI-DEMO')
     await page.reload({ waitUntil: 'networkidle' })
+    await page.click('#close')
     await click('#start')
     await check('UPI-DEMO')
     await click('dialog [data-go=ask]')

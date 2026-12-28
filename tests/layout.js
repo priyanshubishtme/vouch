@@ -15,6 +15,7 @@ let browser
 async function checkWidth(page, width, height) {
   await page.setViewportSize({ width, height })
   await page.goto(url)
+  if (await page.locator('.tour').count()) await page.click('#close')
   await page.locator('.card-friend').waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
@@ -59,7 +60,7 @@ async function checkWidth(page, width, height) {
   await page.keyboard.press('Escape')
   await page.click('#home [data-go=tour]:visible')
   await page.waitForSelector('.tour[data-step="1"]')
-  assert.equal(await page.locator('dialog article button').count(), 0)
+  assert.equal(await page.locator('dialog article button').count(), 1)
   assert.ok(await page.locator('dialog').evaluate(d => d.scrollWidth <= d.clientWidth))
   await page.keyboard.press('Escape')
   console.log('Layout OK', width, height)
@@ -89,6 +90,7 @@ async function checkScroll(page) {
 
 async function checkKeyboard(page) {
   await page.goto(url)
+  if (await page.locator('.tour').count()) await page.click('#close')
   await page.locator('.card-friend').waitFor()
   await page.keyboard.press('Tab')
   assert.equal(await page.locator('.skip').evaluate(el => el === document.activeElement), true)
@@ -129,6 +131,7 @@ async function checkDictation(browser, mode) {
     }
   }, mode)
   await page.goto(url)
+  await page.click('#close')
   await page.click('.bubble')
   await page.click('#mic')
   if (mode === 'success') {
