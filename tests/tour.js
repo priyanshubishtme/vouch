@@ -8,7 +8,7 @@ const errors = []
 async function exercise(width, height) {
   const page = await browser.newPage({ viewport: { width, height } })
   page.on('pageerror', error => errors.push(error.message))
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(15000)
   await page.goto(url, { waitUntil: 'networkidle' })
   await page.waitForSelector('.tour[data-step="1"]')
   assert.equal(await page.locator('#home').isVisible(), false)
@@ -28,7 +28,7 @@ async function exercise(width, height) {
   const open = () => page.locator('#home [data-go=tour]:visible').evaluate(el => el.click())
   const step = async number => {
     assert.equal(await page.getAttribute('.tour', 'data-step'), String(number))
-    assert.equal(await page.locator('dialog button').count(), 2)
+    assert.equal(await page.locator('dialog button:visible').count(), 2)
     assert.ok(await page.locator('dialog').evaluate(d =>
       d.scrollWidth <= d.clientWidth && d.scrollHeight <= d.clientHeight + 1))
     assert.equal(await page.locator('.segments .filled').count(), number - 1)

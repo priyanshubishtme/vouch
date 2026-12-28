@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
+import { plans } from '../plans.js'
 import { preparePolicy } from '../issuance.js'
 import { issue, file, review, certificate } from '../claims.js'
 import { gatherRecords, hospitalLookup } from '../records.js'
@@ -55,4 +56,18 @@ test('changed bank destination blocks verification and payment', () => {
 test('assistant answers for the issued nominee', () => {
   assert.match(answer(custom, 'who is the nominee'), /Dev Sharma/)
   assert.match(answer(custom, 'which account'), /7512/)
+})
+
+test('each plan verifies a named policyholder and the promised benefit', () => {
+  for (const plan of plans) {
+    const insured = 'Anita Roy'
+    const card = preparePolicy(base, { ...sale, plan: plan.id, insured, signature: insured, hospital: 'on' })
+    assert.equal(card.amount, plan.amount)
+    assert.equal(Number(card.ends.slice(0, 4)) - Number(card.sold.slice(0, 4)), plan.years)
+    const pending = file(card, certificate(card, privateKey), publicKey)
+    assert.equal(pending.days, plan.amount > card.threshold ? 45 : 15)
+    assert.equal(pending.checks[5].result, 'Matched')
+  }
+  assert.throws(() => preparePolicy(base, { ...sale, insured: 'Different Person' }))
+  assert.throws(() => preparePolicy(base, { ...sale, plan: 'unknown' }))
 })

@@ -19,6 +19,9 @@ async function checkWidth(page, width, height) {
   await page.locator('.card-friend').waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
+  if (width <= 760) {
+    assert.equal(await page.locator('#guide .sticky').evaluate(el => getComputedStyle(el).position), 'static')
+  }
   const headline = await page.locator('h1').boundingBox()
   const mascot = await page.locator('.card-friend').boundingBox()
   const bubble = await page.locator('.bubble').boundingBox()
@@ -50,6 +53,7 @@ async function checkWidth(page, width, height) {
   await page.click('nav [data-go=card]')
   if (await page.locator('#identify').isVisible()) {
     await page.click('#signup-tab')
+    await page.fill('[name=fullName]', 'Priya Singh')
     await page.fill('[name=username]', 'tester')
     await page.fill('[name=password]', 'practice12')
     await page.fill('[name=confirm]', 'practice12')

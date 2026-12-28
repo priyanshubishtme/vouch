@@ -51,6 +51,7 @@ try {
     if (width <= 1100) await click('#menu')
     await click('header [data-go=card]')
     await page.click('#signup-tab')
+    await page.fill('[name=fullName]', 'Priya Singh')
     await page.fill('[name=username]', 'tester')
     await page.fill('[name=password]', 'practice12')
     await page.fill('[name=confirm]', 'practice12')
@@ -60,6 +61,7 @@ try {
       await check('Life cover · ' + (scenario === 'large' ? '214788303' : '214788302'))
     }
     await click('dialog [data-go=start]')
+    await page.fill('#claimant', 'Priya Singh')
     if (scenario === 'standard') {
       await page.setInputFiles('#upload', {
         name: 'unsigned.json',
@@ -98,7 +100,9 @@ try {
       const paidReference = await page.locator('#reference').innerText()
       await click('#close')
       await click('header [data-go=card]')
-      await click('[data-go=sale]')
+      await click('dialog [data-go=plans]')
+      await click('[data-plan=custom]')
+      await page.fill('[name=insured]', 'Arjun Sharma')
       await page.selectOption('[name=identity]', 'KY-844')
       await page.check('[name=terms]')
       await page.fill('[name=signature]', 'Arjun Sharma')
@@ -107,8 +111,9 @@ try {
       await page.selectOption('[name=bankId]', 'SB-7512')
       await click('#sale button')
       await check('Dev Sharma')
-      await check('214788304')
+      await check('Life cover · 214788304')
       await click('dialog [data-go=start]')
+      await page.fill('#claimant', 'Priya Singh')
       await click('[data-go=submit]')
       await check('No records requested')
       await openFile()

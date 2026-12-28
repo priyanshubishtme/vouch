@@ -1,3 +1,5 @@
+import { validName } from './plans.js'
+
 const menu = document.querySelector('#menu')
 const navigation = document.querySelector('#navigation')
 const header = document.querySelector('#home header')
@@ -65,7 +67,7 @@ async function derive(password, salt) {
 export function customerLogin(show, resume, action, signup = false) {
   const purpose = {
     start: 'File a claim', track: 'Track a claim', card: 'My Claim Card',
-    agreement: 'Filing agreement', account: 'My account'
+    agreement: 'Filing agreement', account: 'My dashboard', sale: 'Buy life insurance'
   }
   show(signup ? 'Create account' : 'Sign in', `
     <div class="auth-tabs">
@@ -75,6 +77,16 @@ export function customerLogin(show, resume, action, signup = false) {
     ${signup ? '<button id="alias" type="button">Generate a temporary email ↗</button>' : ''}
     <form id="identify">
       <p>Continue to <strong>${purpose[action]}</strong>. Use a unique practice login for this browser only.</p>
+      ${signup ? `<label>Full name for your demo profile
+        <input name="fullName" required maxlength="64" autocomplete="off" placeholder="Use a fictional name">
+      </label>
+      <label>What brings you here?
+        <select name="goal">
+          <option>File a claim</option>
+          <option>Explore life cover</option>
+          <option>Follow an existing claim</option>
+        </select>
+      </label>` : ''}
       <label>Username or temporary email
         <input required name="username" maxlength="64" autocomplete="off" autocapitalize="none"
           spellcheck="false" placeholder="e.g. river_21">
@@ -82,15 +94,30 @@ export function customerLogin(show, resume, action, signup = false) {
       <small id="alias-note" hidden>Keep this address for sign-in. It has no inbox.</small>
       <label class="password-field">Password
         <input type="password" required name="password" minlength="8" maxlength="128"
-          autocomplete="off" placeholder="At least 8 characters">
+          autocomplete="off" placeholder="${signup ? 'At least 10 characters' : 'Your password'}">
       </label>
       ${signup ? '<label>Confirm password<input type="password" name="confirm" autocomplete="off" required></label>' : ''}
+      ${signup ? '<p id="password-check" aria-live="polite">Use 10 or more characters with a letter and a number.</p>' : ''}
       <p role="status"></p>
       <button class="primary">${signup ? 'Create account' : 'Sign in'} →</button>
     </form>`, 'signin')
   document.querySelector('#login-tab').onclick = () => customerLogin(show, resume, action)
   document.querySelector('#signup-tab').onclick = () => customerLogin(show, resume, action, true)
   const form = document.querySelector('#identify')
+  function passwordIssue() {
+    const { password, confirm, username } = form.elements
+    const value = password.value
+    if (value.length < 10 || !/\p{L}/u.test(value) || !/[0-9]/.test(value))
+      return 'Use 10 or more characters with a letter and a number.'
+    if (value.toLowerCase() === username.value.trim().toLowerCase())
+      return 'Choose a password different from your username.'
+    if (value !== confirm.value) return 'Passwords do not match.'
+    return ''
+  }
+  if (signup) form.oninput = () => {
+    const issue = passwordIssue()
+    document.querySelector('#password-check').textContent = issue || '✓ Passwords match and meet the requirements.'
+  }
   if (signup) document.querySelector('#alias').onclick = () => {
     const input = form.elements.username
     input.value = crypto.randomUUID().slice(0, 8) + '@demo.invalid'
@@ -104,7 +131,7 @@ export function customerLogin(show, resume, action, signup = false) {
     const status = form.querySelector('[role=status]')
     const submit = form.querySelector('button')
     if (submit.disabled) return
-    const { username, password, confirm } = Object.fromEntries(new FormData(form))
+    const { username, password, fullName, goal } = Object.fromEntries(new FormData(form))
     const name = username.trim().toLowerCase()
     const key = accountKey(name)
     submit.disabled = true
@@ -113,7 +140,8 @@ export function customerLogin(show, resume, action, signup = false) {
       if (!/^(?:[a-z0-9_]{3,32}|[a-f0-9]{8}@demo[.]invalid)$/.test(name))
         throw Error('Use 3–32 letters, numbers or underscores, or generate a temporary email in Sign up.')
       const stored = JSON.parse(localStorage.getItem(key))
-      if (signup && password !== confirm) throw Error('Passwords do not match.')
+      if (signup && !validName(fullName.trim())) throw Error('Enter a name using letters, spaces, hyphens or apostrophes.')
+      if (signup && passwordIssue()) throw Error(passwordIssue())
       if (signup && stored) throw Error('Username already registered. Sign in or choose another.')
       if (!signup && !stored) throw Error('Account not found in this browser. Choose Sign up.')
       const salt = stored?.salt || crypto.randomUUID()
@@ -121,7 +149,7 @@ export function customerLogin(show, resume, action, signup = false) {
       if (!form.isConnected || !form.closest('dialog').open) return
       if (signup) {
         if (localStorage.getItem(key)) throw Error('Username already registered.')
-        localStorage.setItem(key, JSON.stringify({ salt, verifier }))
+        localStorage.setItem(key, JSON.stringify({ salt, verifier, fullName: fullName.trim(), goal }))
       } else if (verifier !== stored.verifier) throw Error('Incorrect password. Try again.')
       sessionStorage.setItem(sessionKey, workspace)
       sessionStorage.setItem('claimcard:name', name)
@@ -136,21 +164,43 @@ export function customerLogin(show, resume, action, signup = false) {
 }
 
 export function profile(show, card) {
-  show('My account', `
+  const username = sessionStorage.getItem('claimcard:name')
+  const details = JSON.parse(localStorage.getItem(accountKey(username))) || {}
+  const pending = card.filedClaims.filter(file => !['Paid','Declined'].includes(file.status)).length
+  show('My dashboard', `
     <div class="identity">
       <small>Signed in as <b id="username"></b></small>
-      <strong>${card.nominee}</strong>
-      <span>${card.filedClaims.length} filed in this browser</span>
+      <strong id="display-name"></strong>
+      <span>My goal · <b id="goal"></b></span>
+    </div>
+    <div class="totals">
+      <div><strong>${card.purchased.length}</strong>Plans bought</div>
+      <div><strong>${card.filedClaims.length}</strong>Claims filed</div>
+      <div><strong>${pending}</strong>In review</div>
     </div>
     <div class="account-links">
       <button data-go="card">My Claim Card <span>↗</span></button>
-      <button data-go="start">${card.filed ? 'View current claim' : 'Start a claim'} <span>↗</span></button>
-      <button data-go="track">Find a claim by reference <span>↗</span></button>
+      <button data-go="plans">Buy life insurance <span>↗</span></button>
+      ${card.filed ? '' : '<button data-go="start">Start a claim <span>↗</span></button>'}
+      <button data-go="track">Check claim status <span>↗</span></button>
       <button data-go="access">Help centre <span>↗</span></button>
+    </div>
+    <h3>My policies</h3>
+    <div class="account-links">
+      ${card.purchased.map(plan => `<button data-plan="${plan.id}">${plan.name} · ${plan.policy}<span>${plan.status} ↗</span></button>`).join('') ||
+        '<p>You can buy a demo plan or try the example policies in My Claim Card.</p>'}
+    </div>
+    <h3>Claim activity</h3>
+    <div class="account-links">
+      ${card.filedClaims.map(file => `<button data-reference="${file.reference}">${file.reference}<span>${file.status} ↗</span></button>`).join('') ||
+        '<p>Once you file, your reference and status will appear here.</p>'}
     </div>
     <p>Signing out ends this session. Claims stay on this device.</p>
     <button id="signout" class="secondary">Sign out</button>`, 'account')
-  document.querySelector('#username').textContent = sessionStorage.getItem('claimcard:name')
+  document.querySelector('#username').textContent = username
+  document.querySelector('#display-name').textContent = details.fullName || username
+  document.querySelector('#goal').textContent = details.goal || 'Life insurance'
+
   document.querySelector('#signout').onclick = () => {
     sessionStorage.removeItem(sessionKey)
     sessionStorage.removeItem('claimcard:name')

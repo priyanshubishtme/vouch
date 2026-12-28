@@ -20,7 +20,7 @@ for (const name of [
   await writeFile(join(out, name), relative)
 }
 for (const name of [
-  'pages.js', 'customer.js', 'assistant.js', 'claim-core.js', 'issuance.js', 'records.js'
+  'plans.js', 'pages.js', 'customer.js', 'assistant.js', 'claim-core.js', 'issuance.js', 'records.js'
 ]) {
   await copyFile(name, join(out, name))
 }

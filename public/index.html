@@ -51,11 +51,12 @@
       </header>
       <div class="intro">
         <h1>Life<span>Claim</span></h1>
-        <p>File a life insurance claim with one signed certificate. Follow every check through to the decision.</p>
+        <p>Families shouldn’t have to chase paperwork after a loss. LifeClaim gathers the policy and bank records. You submit one signed death certificate and follow each step.</p>
         <div class="actions">
           <button class="primary" data-go="start" id="start">Start a claim</button>
           <button data-go="ask"><svg><use href="#mark"/></svg> Ask AI</button>
         </div>
+        <button class="buy" data-go="plans">Buy life insurance <span>Compare 3 demo plans →</span></button>
         <button class="mobile-tour" data-go="tour"><span class="play">▶</span> Watch walkthrough</button>
       </div>
       <div class="stage">
@@ -183,6 +184,7 @@
   <dialog aria-labelledby="title">
     <div class="bar">
       <svg><use href="#mark"/></svg>LifeClaim
+      <button id="back-account" data-go="account" hidden>Dashboard</button>
       <button id="close" aria-label="Close">×</button>
     </div>
     <article></article>

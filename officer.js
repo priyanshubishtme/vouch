@@ -1,3 +1,4 @@
+import { scenarios as names } from './plans.js'
 import { randomBytes, timingSafeEqual, createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { review, interest } from './claims.js'
@@ -44,7 +45,6 @@ function login(input, address) {
   return id
 }
 
-const names = ['standard', 'large', 'recent', 'custom']
 function* files(db) {
   for (const row of db.prepare('SELECT id, state FROM sessions').all()) {
     const state = JSON.parse(row.state)

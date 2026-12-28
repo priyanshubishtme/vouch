@@ -152,6 +152,7 @@ function renderFile(file) {
     <section class="columns">
       <div>
         <small>Policy ${file.policy} / ${file.insured}</small>
+        <p>Filed by ${escape(file.claimant || file.nominee)}</p>
         <h2>Evidence</h2>
         ${file.checks.map(check => `<div class="entry">
           <div class="pair"><strong>${check.rule}</strong><small>${check.result}</small></div>

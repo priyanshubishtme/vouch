@@ -293,29 +293,6 @@ footer { padding: 44px var(--side); font-size: 13px }
   transform: translateY(-160%);
 }
 .skip:focus { transform: none }
-@media (max-width: 760px) and (min-height: 660px) {
-  .sticky {
-    position: sticky;
-    z-index: 1;
-    top: 0;
-    background: #101010;
-    border-bottom: 1px solid #555;
-    padding: 22px 0 0;
-    height: 265px;
-  }
-  .sticky h2 {
-    margin: 10px 0;
-    font-size: 28px;
-  }
-  claim-print {
-    margin: 20px auto 0;
-    transform: scale(.68);
-    transform-origin: top center;
-  }
-  .steps { padding-bottom: 10vh }
-  .steps article { border-top: 0; padding: 7vh 0 }
-  .steps article + article { border-top: 1px solid #555 }
-}
 @media (max-height: 650px) and (min-width: 761px) {
   .sticky { top: 0 }
   claim-print { transform: scale(.8); transform-origin: top left }

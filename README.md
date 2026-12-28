@@ -12,7 +12,7 @@ Choose **Watch walkthrough** to start a 42-second illustrated tour. It advances 
 
 ### Customer sign-in
 
-Choose **Sign in → Sign up**. Choose a fictional username or generate a temporary email alias. Save the alias for later sign-in. It has no inbox. Use a unique practice password of at least eight characters. Select **Create account**. Return with the same username and password in the same browser. **Account → Sign out** closes this tab’s session. Each account has a separate set of fictional policy scenarios.
+Choose **Sign in → Sign up**. Choose a fictional username or generate a temporary email alias. Save the alias for later sign-in. It has no inbox. Enter a fictional full name, choose a goal and use a unique practice password of at least ten characters with a letter and a number. Select **Create account**. Return with the same username and password in the same browser. **Account → Sign out** closes this tab’s session. Each account has a separate set of fictional policy scenarios.
 
 The browser stores a salted password verifier and keeps the active workspace key in session storage. This is a local simulation. There is no account recovery, identity verification or cross-device sync. Never enter real credentials or documents.
 
@@ -66,14 +66,16 @@ Open [LifeClaim](http://127.0.0.1:4177). No API key, external database or build 
 6. Search the queue for the customer's VC reference. Check the evidence and record any required investigation findings. Enter a reason, type `Asha Rao`, confirm your review and choose a decision. Use **Closed** to revisit completed cases and **Sign out** when finished.
 7. Leave **Track claim** open on the customer side to see changes within about seven seconds, or select **Refresh**. Approval creates a simulated UPI receipt addressed to the verified account. Reference lookup works within the original customer browser session.
 
-Try **Issue a new policy** on the card to recreate the sale. Pick a fictional nominee and matching account, choose hospital consent, accept the terms and sign as `Arjun Sharma`. One extra policy is available per browser session. Try mismatching the account first to see verification fail.
+Choose **Buy life insurance** to compare three fictional term plans. Essential covers ₹10 lakh for 10 years, Family covers ₹25 lakh for 20 years and Extended covers ₹75 lakh for 30 years. No money changes hands. Each plan can be issued once per account, with a start date six years in the past so claims can be tested immediately.
+
+Enter a fictional insured name, select a nominee and matching account, choose hospital consent, accept the terms and sign with the same name. When filing, enter the name of the person submitting the claim. This does not change the verified beneficiary. Use **Account** to open the dashboard, select a policy or check claim status.
 
 | Demo policy | What to look for |
 | --- | --- |
 | Standard | Clean review with a 15-day clock |
 | Recent | Disclosure investigation within three years, 45 days and hospital access skipped |
 | High value | Field investigation above the illustrative ₹50 lakh threshold |
-| Issued at demo counter | Custom nominee, account and hospital permission |
+| Essential, Family or Extended | Custom nominee, account and hospital permission |
 
 Investigation requires signed findings before a separate decision. The deadline stays anchored to filing. **Reset claim** on a filed card clears only that policy's claim.
 

@@ -56,7 +56,10 @@ async function exercise(width, height, scenario) {
   await page.click('dialog [data-go=start]')
   let alias
   async function credentials(username, create = false, password = 'practice12') {
-    if (create) await page.click('#signup-tab')
+    if (create) {
+      await page.click('#signup-tab')
+      await page.fill('[name=fullName]', 'Priya Singh')
+    }
     if (create && username === 'first') {
       await page.click('#alias')
       alias = await page.inputValue('#identify [name=username]')
@@ -82,6 +85,7 @@ async function exercise(width, height, scenario) {
     await page.getByText('Life cover · 214788302').waitFor()
   }
   await page.click('dialog [data-go=start]')
+  await page.fill('#claimant', 'Priya Singh')
   await page.click('.preflight summary')
   await page.getByText('Hospital records', { exact: true }).waitFor()
   if (scenario === 'standard') {
@@ -164,6 +168,57 @@ async function officerLogin(page) {
   await page.click('#login button')
 }
 
+async function purchase() {
+  const page = await browser.newPage({ viewport: { width: 360, height: 780 }, reducedMotion: 'reduce' })
+  page.setDefaultTimeout(15000)
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.goto(url)
+    await page.click('#close')
+    await page.click('.buy')
+    await page.waitForSelector('.plans')
+    assert.equal(await page.locator('.plans button').count(), 3)
+    for (const [id, amount] of [['starter', '10,00,000'], ['custom', '25,00,000'], ['extended', '75,00,000']]) {
+      await page.click('.plans [data-plan=' + id + ']')
+      if (id === 'starter') {
+        await page.click('#signup-tab')
+        await page.fill('[name=fullName]', 'Riya Joshi')
+        await page.fill('[name=username]', 'demo_user')
+        for (const value of ['onlyletters', 'letters123']) {
+          await page.fill('[name=password]', value)
+          await page.fill('[name=confirm]', value)
+          await page.click('#identify button')
+          if (value === 'onlyletters') assert.match(await page.innerText('#identify [role=status]'), /letter and a number/)
+        }
+      }
+      await page.fill('[name=insured]', 'Riya Joshi')
+      await page.fill('[name=signature]', 'Riya Joshi')
+      await page.check('[name=terms]')
+      await page.click('#sale button')
+      await page.waitForSelector('#scenario')
+      assert.ok((await page.innerText('.cover-card')).includes(amount))
+      if (id !== 'extended') await page.click('dialog [data-go=plans]')
+    }
+    await page.click('#back-account')
+    await page.waitForSelector('.totals')
+    assert.equal(await page.locator('.account-links [data-plan]').count(), 3)
+    await page.click('.account-links [data-plan=extended]')
+    await page.click('dialog [data-go=start]')
+    await page.click('[data-go=submit]')
+    await page.getByText('Enter your full name', { exact: false }).waitFor()
+    await page.fill('#claimant', 'Ravi Joshi')
+    await page.click('[data-go=submit]')
+    await page.waitForSelector('#reference')
+    assert.match(await page.innerText('dialog'), /Ravi Joshi/)
+    await page.click('#back-account')
+    await page.click('[data-reference]')
+    await page.waitForSelector('#reference')
+    console.log('Mobile sign-up validation, three purchases, filing and dashboard navigation passed')
+  } finally {
+    await page.close()
+  }
+}
+
 async function freshVisitor() {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
   try {
@@ -201,6 +256,7 @@ try {
   checkPublishedFiles()
   await Promise.all([
     freshVisitor(),
+    purchase(),
     exercise(1366, 768, 'standard'),
     exercise(390, 844, 'recent')
   ])

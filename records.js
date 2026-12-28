@@ -1,10 +1,12 @@
-// Fictional source records for four policies. Read independently of the
+import { plans } from './plans.js'
+
+// Fictional source records for the practice policies. Read independently of the
 // certificate so the applicant cannot supply the verification results.
 const register = {
   '214788301': { amount: 2500000, report: 'UW-101' },
   '214788302': { amount: 2500000, report: 'UW-102' },
   '214788303': { amount: 7500000, report: 'UW-103' },
-  '214788304': { amount: 2500000, report: 'UW-104' }
+  ...Object.fromEntries(plans.map((plan, i) => [plan.policy, { amount: plan.amount, report: 'UW-' + (104 + i) }]))
 }
 
 const accounts = new Map([
@@ -19,13 +21,13 @@ const nominations = new Map([
 
 export function hospitalLookup(policy) {
   if (!policy.consent) throw Error('No consent for hospital lookup.')
-  return { patient: 'Arjun Sharma', reference: 'H-' + policy.policy }
+  return { patient: policy.insured, reference: 'H-' + policy.policy }
 }
 
 export function gatherRecords(card, proof, hospital = hospitalLookup) {
   const policy = register[card.policy]
   const nominee = nominations.get(card.nominee)
-  if (!policy || policy.amount !== card.amount || proof.name !== 'Arjun Sharma')
+  if (!policy || policy.amount !== card.amount || proof.name !== (card.issuedBy || 'Arjun Sharma'))
     throw Error('Policy register mismatch. Contact the demo officer.')
   if (!nominee || nominee.relation !== card.relationship)
     throw Error('Nomination does not match the identity record.')

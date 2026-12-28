@@ -1,3 +1,5 @@
+import { plans, validName } from './plans.js'
+
 // Isolated fixtures stand in for independent providers at the point of sale.
 const identities = {
   'KY-721': { name: 'Meera Sharma', relationship: 'Spouse' },
@@ -16,24 +18,31 @@ export function preparePolicy(base, input, now = Date.now()) {
   const verified = bank[input.bankId]
   if (kyc.name !== verified.name)
     throw Error('Penny-drop failed. The bank account holder does not match the nominee.')
-  if (input.signature !== base.insured || input.terms !== 'on')
+  const plan = plans.find(item => item.id === (input.plan ?? 'custom'))
+  if (!plan) throw Error('Choose a listed plan.')
+  const insured = input.insured === undefined ? base.insured : String(input.insured).trim()
+  if (!validName(insured)) throw Error('Enter the policyholder’s full name.')
+  if (input.signature?.trim() !== insured || input.terms !== 'on')
     throw Error('Accept the demo terms and type the policyholder name to sign.')
   const consent = input.hospital === 'on'
   const history = [
     'Nominee KYC matched · ' + input.identity,
     'Penny-drop confirmed · ' + verified.account,
-    'Hospital consent ' + (consent ? 'granted' : 'withheld') + ' · ' + base.insured,
+    'Hospital consent ' + (consent ? 'granted' : 'withheld') + ' · ' + insured,
     'Claim Card issued'
   ]
   return {
     ...base,
-    policy: '214788304',
-    scenario: 'custom',
+    insured,
+    policy: plan.policy,
+    scenario: plan.id,
+    amount: plan.amount,
+    ends: String(Number(base.sold.slice(0, 4)) + plan.years) + base.sold.slice(4),
     nominee: kyc.name,
     relationship: kyc.relationship,
     account: verified.account,
     consent,
-    issuedBy: input.signature,
+    issuedBy: insured,
     created: now,
     events: history.map(title => ({ title, at: base.sold }))
   }

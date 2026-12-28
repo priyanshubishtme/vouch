@@ -1,26 +1,29 @@
 import { issue, interest } from './claim-core.js'
 import { answer, classify } from './assistant.js'
+import { plans, scenarios, validName } from './plans.js'
 import { preparePolicy } from './issuance.js'
 
 export function customer(cases, input, registry, persist) {
   const { action, scenario } = input
   if (action === 'review') throw Object.assign(Error('Officer sign-in required.'), { status: 403 })
   if (action === 'lookup') {
-    const match = ['standard', 'large', 'recent', 'custom'].find(key =>
+    const match = scenarios.find(key =>
       cases[key]?.reference && cases[key].reference === String(input.reference).trim().toUpperCase())
     if (!match) throw Error('No matching claim in this browser. Check your reference.')
     cases.current = match
   }
   if (action === 'switch') {
-    if (!['standard', 'recent', 'large'].includes(scenario) && !(scenario === 'custom' && cases.custom))
+    if (!['standard', 'recent', 'large'].includes(scenario) && !(scenarios.includes(scenario) && cases[scenario]))
       throw Error('Unknown policy.')
     cases.current = scenario
   }
   if (action === 'issue') {
-    if (cases.custom) throw Error('A custom policy already exists in this demo.')
-    cases.custom = preparePolicy(issue('standard'), input)
-    cases.original = cases.custom
-    cases.current = 'custom'
+    const issued = preparePolicy(issue('standard'), input)
+    if (cases[issued.scenario]) throw Error('You already have this plan. Open it from your dashboard.')
+    cases[issued.scenario] = issued
+    cases.originals ??= {}
+    cases.originals[issued.scenario] = issued
+    cases.current = issued.scenario
   }
   const name = cases.current
   let card = cases[name] ?? issue(name)
@@ -33,12 +36,13 @@ export function customer(cases, input, registry, persist) {
     case 'lookup':
       break
     case 'reset':
-      card = name === 'custom' ? cases.original : issue(name)
+      card = cases.originals?.[name] ?? (name === 'custom' ? cases.original : issue(name))
       break
     case 'sample':
       return registry.sample(card)
     case 'submit':
-      card = registry.submit(card, input.document)
+      if (!validName(input.claimant)) throw Error('Enter the full name of the person filing.')
+      card = { ...registry.submit(card, input.document), claimant: input.claimant }
       break
     case 'ask': {
       const question = String(input.question).slice(0, 300)
@@ -56,9 +60,12 @@ export function customer(cases, input, registry, persist) {
   }
   cases[name] = card
   persist(cases)
-  const filedClaims = ['standard', 'recent', 'large', 'custom'].flatMap(key => {
+  const filedClaims = scenarios.flatMap(key => {
     const entry = cases[key]
     return entry?.reference ? [{ reference: entry.reference, status: entry.status, policy: entry.policy }] : []
   })
-  return { ...card, interest: interest(card), hasCustom: Boolean(cases.custom), filedClaims }
+  const purchased = plans.filter(plan => cases[plan.id]).map(plan => ({
+    ...plan, status: cases[plan.id].status
+  }))
+  return { ...card, interest: interest(card), purchased, filedClaims }
 }
