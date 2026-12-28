@@ -1,84 +1,124 @@
-[hidden] { display: none }
-body { font-size: 14px }
-header, main { width: min(1100px,90vw); margin: auto }
-header { border-bottom: 1px solid var(--rule); gap: 24px }
-header .brand { margin-right: auto }
-main { padding: 6vh 0 90px }
-h1 { font-size: clamp(32px,4vw,60px); line-height: 1; letter-spacing: -.07em; margin: 18px 0 32px }
-h2 { font-size: 32px }
-h3 { font-size: 21px }
-p { color: var(--quiet); line-height: 1.65; margin: 6px 0 }
-.login, .columns {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  align-items: start;
-  gap: 6vw;
+@font-face { font-family: Fraunces; src: url(/fraunces.woff2); font-weight: 100 900; font-display: swap }
+@font-face { font-family: DM; src: url(/dm-sans.woff2); font-weight: 100 1000; font-display: swap }
+[hidden] { display: none !important }
+body {
+  min-height: 100vh;
+  font: 500 16px/1.5 DM, Nunito, sans-serif;
+  background: radial-gradient(ellipse at top left,#f8e5ee,transparent 55%),#faf7f4;
 }
-.login { align-items: center; min-height: 62vh }
-.login p { max-width: 44ch }
-.scan {
-  margin-top: 30px;
-  height: 90px;
-  background: repeating-linear-gradient(#959187 0 1px,transparent 1px 7px);
-  clip-path: polygon(0 0,100% 0,65% 100%,0 100%);
-  animation: enter .6s ease;
-}
-#login, aside {
-  background: var(--panel);
-  border: 1px solid #a7a298;
-  box-shadow: 4px 4px #d2cdc2;
-  padding: clamp(18px,2.3vw,36px);
+header, main { width: min(1100px,92vw); margin: auto }
+header { gap: 22px; border-bottom: 1px solid var(--rule); font-size: 15px; font-weight: 700 }
+header .brand { margin-right: auto; font-family: DM,sans-serif; letter-spacing: -.055em; white-space: nowrap }
+main { padding: clamp(26px,5vh,56px) 0 80px }
+h1, #login h2 { font: 620 clamp(34px,4.2vw,56px)/1.05 Fraunces,Georgia,serif; letter-spacing: -.045em; margin: 14px 0 24px }
+h2 { font-size: 32px; margin: 10px 0; letter-spacing: -.04em }
+h3 { font-size: 21px; letter-spacing: -.025em }
+p { margin: 6px 0; line-height: 1.55; color: var(--quiet) }
+button, summary, label, small { font-weight: 700 }
+button { min-height: 44px }
+#logout, [data-action], .jump { font-weight: 750; color: var(--action) }
+.login, .columns > div, aside, .register {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid #eadfe6;
+  box-shadow: 0 16px 48px #43182f0c;
   animation: enter .3s ease-out;
 }
-@keyframes enter {
-  from { transform: translateY(12px); opacity: 0 }
+@keyframes enter { from { opacity: 0; translate: 0 8px } }
+.login, .columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.login { overflow: hidden; border-radius: 26px; box-shadow: 0 22px 65px #41142c16 }
+.login > div {
+  padding: clamp(28px,4vw,60px) clamp(28px,4vw,60px) 20px;
+  color: white;
+  background:
+    repeating-radial-gradient(circle at 100% 110%, transparent 0 26px,#ffffff14 27px,transparent 28px) right bottom / 65% 65% no-repeat,
+    linear-gradient(140deg,#301940,#851847);
 }
-#login h2, aside h3 { margin-top: 0 }
-#login-help, #login .alternate { font-size: 14px; line-height: 1.45; margin: 12px 0 18px }
-#login code { font-weight: 700; color: var(--action); overflow-wrap: anywhere }
-#login .alternate a, #login-help a { display: inline; color: var(--action); text-decoration: underline }
-#login .alternate { margin-bottom: 0 }
+.login > div small { color: #ffda85 }
+.login > div p { color: #fff0f8; max-width: 38ch }
+.officer-art { max-width: 370px; margin: 18px auto 0 }
+.officer-art svg { width: 100%; height: auto; display: block }
+#login { align-self: center; padding: clamp(24px,3.8vw,54px) }
+#login small, #login code, #login a, #reveal { color: var(--action) }
+#login h2 { font-size: clamp(28px,3vw,38px); margin-bottom: 12px }
+#login-help, #login .alternate { font-size: 14px; margin: 12px 0 18px }
+#login code { font-weight: 700; overflow-wrap: anywhere }
+#login a { display: inline; text-decoration: underline }
+#login .alternate { margin: 16px 0 0 }
 label { display: block; margin: 18px 0 }
-input, textarea {
-  margin-top: 6px;
-  width: 100%;
-  background: var(--panel);
-  padding: 13px;
-  border: 1px solid #aaa;
-  border-radius: 0;
+label[for=pass] { margin-bottom: 6px }
+.secret { position: relative }
+#pass { margin: 0; padding-right: 76px }
+#reveal { position: absolute; inset: 0 0 0 auto; padding-inline: 14px; font-size: 14px }
+input, textarea, select {
+  background: #fffdfd;
+  padding: 12px;
+  border: 1px solid #ccbdc8;
+  border-radius: 11px;
+  font: 500 16px DM,sans-serif;
+  color: var(--ink);
 }
-input:focus, textarea:focus { outline: 2px solid; outline-offset: 1px }
+input, textarea { margin-top: 6px; width: 100% }
 textarea { min-height: 104px; resize: vertical }
-.primary, [value=decline] { width: 100% }
-.primary { padding-inline: 8px }
-.verify { display: flex; align-items: start; gap: 10px; font-size: 13px }
-.verify input { width: 16px; flex: none; height: 16px; margin-top: 2px; accent-color: black }
-#login details { margin-top: 20px; font-size: 13px }
-summary { cursor: pointer; text-decoration: underline; text-underline-offset: 4px }
-li { margin-top: 12px }
-.pair, .tools { display: flex; align-items: center; justify-content: space-between; gap: 12px }
-.tools { margin-top: 38px; gap: 16px; flex-wrap: wrap; padding-bottom: 14px }
-.tools button { padding: 9px 6px; border-bottom: 2px solid transparent }
-.tools [aria-pressed=true] { border-color: currentColor; font-weight: bold }
-#search { width: min(100%,300px); margin: 0 0 0 auto }
-.file {
+.primary, [value=decline] { width: 100%; border-radius: 12px; min-height: 48px; padding-inline: 8px }
+[value=decline] { margin-top: 12px; color: var(--action); border: 1px solid #e6c5d2 }
+.verify { display: flex; align-items: start; gap: 10px; font-size: 14px }
+.verify input { width: 18px; flex: none; height: 18px; margin-top: 2px; accent-color: var(--action) }
+summary { cursor: pointer; color: var(--action); padding: 8px 0 }
+li { margin-top: 10px }
+.officer-id, .pair, .tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.pair { justify-content: space-between }
+.officer-id { font-size: 14px; color: var(--quiet) }
+.officer-id b { padding: 8px; color: white; background: var(--action); border-radius: 50% }
+.metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 12px }
+.metrics div { display: flex; flex-direction: column; justify-content: space-between; border-radius: 16px; background: #392042; color: white; padding: 18px 22px }
+.metrics div:nth-child(2) { background: #fcebc9; color: #653d16 }
+.metrics div:last-child { background: #f8dfe8; color: #7b1743 }
+.metrics strong { font-size: 30px }
+.tools { margin: 16px 0; gap: 6px }
+.tools button { border-radius: 24px; padding: 10px 14px; font-size: 14px }
+.tools [aria-pressed=true] { background: var(--deep); color: white }
+#sort { margin-left: auto }
+#search { width: min(100%,265px); margin: 0 }
+.register { overflow: hidden }
+.file, #headings {
   width: 100%;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: minmax(0,2fr) 1.2fr 1fr 1.3fr;
   align-items: center;
+  gap: 12px;
   text-align: left;
-  padding: 23px 12px;
-  border-bottom: 1px solid var(--rule);
-  animation: enter .22s ease-out;
+  padding: 20px 24px;
+  overflow-wrap: anywhere;
 }
-.file:hover { background: var(--panel); text-decoration: none }
-.file strong { font-size: 17px }
-#files { border-top: 2px solid }
-.empty { padding: 45px 0 }
-.entry { border-top: 1px solid var(--rule); padding: 14px 0; overflow-wrap: anywhere }
-.entry small { font-size: 11px }
-aside { position: sticky; top: 18px }
-#review { margin-top: 22px; padding-top: 18px; border-top: 1px dashed }
+#headings { background: #f5ebf0; color: var(--quiet); font-size: 13px; padding-block: 12px; font-weight: 700 }
+.file { font-size: 15px; font-weight: 500; border-top: 1px solid #eee5ea }
+.file:hover { background: #fffbf3; text-decoration: none }
+.file strong { font-size: 16px; color: var(--action) }
+.deadline b { display: block; color: #a52341 }
+.empty { padding: 42px 18px; text-align: center }
+.badge {
+  width: fit-content;
+  background: #f4e6ef;
+  color: #701640;
+  padding: 5px 10px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: none;
+  letter-spacing: normal;
+}
+:is([data-state=Investigation],[data-state=Review]) { color: #754410; background: #fff0cd }
+:is([data-state=Matched],[data-state=Clear],[data-state=Paid]) { color: #15594b; background: #ddf3ea }
+[data-state=Skipped] { background: #efedef; color: #554d55 }
+.columns { grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 22px; align-items: start }
+.columns > div, aside { padding: clamp(18px,2.6vw,34px); overflow-wrap: anywhere }
+.entry { border-top: 1px solid #ede5ea; padding: 14px 0 }
+.entry p { font-size: 15px }
+.entry small:not(.badge) { color: var(--action); font-size: 12px }
+aside { scroll-margin: 16px; border-top: 5px solid var(--action) }
+#review { margin-top: 20px; border-top: 1px dashed var(--rule) }
+.jump { display: none }
 [role=alert]:not(:empty) {
   position: fixed;
   bottom: 12px;
@@ -88,103 +128,38 @@ aside { position: sticky; top: 18px }
   color: white;
   padding: 14px 24px;
   width: min(460px,90%);
+  border-radius: 14px;
 }
-@media (max-width: 800px) {
-  .login, .columns { grid-template-columns: 1fr }
-  .scan { display: none }
-  .file { grid-template-columns: 1fr 1fr; font-size: 12px; padding: 16px 0 }
-  .file span:nth-child(even) { text-align: right }
-  header { gap: 12px; font-size: 12px; flex-wrap: wrap }
-  .tools { gap: 8px; font-size: 12px }
-  #search { width: 100% }
-  .pair { flex-wrap: wrap }
-  aside { position: static }
-  input, textarea { font-size: 16px }
-}
-
-body {
-  background: radial-gradient(ellipse at top left, #f5e4ef, transparent 55%), #faf7f4;
-  min-height: 100vh;
-  font-size: 16px;
-}
-header { font-weight: 750; padding-inline: 0 }
-header svg, .shield, summary { color: var(--action) }
-main { padding-top: clamp(24px, 5vh, 58px) }
-.login {
-  gap: 0;
-  grid-template-columns: 1fr 1fr;
-  align-items: stretch;
-  min-height: 0;
-  border-radius: 26px;
-  overflow: hidden;
-  box-shadow: 0 22px 65px #41142c14;
-}
-.login > div {
-  padding: clamp(26px, 5vw, 72px);
-  background:
-    repeating-radial-gradient(circle at 100% 110%, transparent 0 26px, #ffffff14 27px, transparent 28px) right bottom / 55% 55% no-repeat,
-    linear-gradient(145deg,#301940,#851847);
-  color: white;
-}
-.login h1, main h1 { letter-spacing: -.045em; font-weight: 850 }
-.login p { line-height: 1.6 }
-.login > div p { color: #fff0f8 }
-.login small { color: #ffda85; font-weight: 800 }
-.workflow { padding: 0; margin: 34px 0 0; list-style: none; counter-reset: step }
-.workflow li { display: flex; align-items: center; gap: 14px; font-weight: 700 }
-.workflow li::before {
-  counter-increment: step;
-  content: counter(step);
-  flex: 0 0 34px;
-  text-align: center;
-  line-height: 34px;
-  border-radius: 50%;
-  background: #ffffff20;
-}
-#login, aside, .columns > div, #files {
-  background: white;
-  border: 1px solid #eee4ea;
-  border-radius: 20px;
-  box-shadow: 0 12px 36px #45143409;
-}
-#login { padding: clamp(24px, 4vw, 60px); border-radius: 0; box-shadow: none }
-.shield { width: 42px; height: 42px }
-#login h2 { margin: 8px 0 }
-label, button, summary { font-weight: 750 }
-input, textarea { font-weight: 500; background: #fffcfd; border: 1px solid #ccbdc8; border-radius: 10px }
-.primary { border-radius: 11px; min-height: 48px }
-.metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 0 0 24px }
-.metrics div { border-radius: 16px; background: #392042; color: white; padding: 20px }
-.metrics div:nth-child(2) { background: #fcebc9; color: #653d16 }
-.metrics div:last-child { background: #f8dfe8; color: #7b1743 }
-.metrics strong { display: block; font-size: 30px }
-.tools { margin-top: 18px }
-.tools button { border: none; border-radius: 24px; padding: 10px 16px }
-.tools [aria-pressed=true] { background: var(--deep); color: white }
-#files { padding: 6px 18px }
-.file { gap: 8px; font-size: 15px; font-weight: 550 }
-.file:last-child { border: none }
-.file span:nth-child(2), .entry small { color: var(--action); font-weight: 850 }
-.empty { text-align: center }
-.columns { gap: 24px; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr) }
-.columns > div { padding: clamp(18px,3vw,36px) }
-.columns h2 { margin-top: 6px }
-.pair > strong { background: #f5dfec; color: #701640; padding: 7px 14px; border-radius: 20px }
+@media (min-width: 801px) and (min-height: 850px) { aside { position: sticky; top: 18px } }
+@media (max-width: 930px) { #search { width: 100% } }
 @media (max-width: 800px) {
   .login, .columns { grid-template-columns: minmax(0,1fr) }
-  .workflow, .login > div p { display: none }
-  .login h1 { margin: 10px 0 0 }
+  .login > div { position: relative; padding: 22px 18px }
+  .login > div p, #headings { display: none }
+  .login > div small { font-size: 10px }
+  .login h1 { margin: 8px 0 0; font-size: 32px }
+  .officer-art { position: absolute; width: min(32%,150px); right: 0; bottom: 0; margin: 0 }
   .metrics { gap: 6px }
   .metrics div { padding: 12px 8px; font-size: 13px; overflow-wrap: anywhere }
-  .tools button { padding: 9px 7px }
-  .file { font-size: 14px; overflow-wrap: anywhere }
-  header { height: auto; padding: 16px 0 }
+  .metrics strong { font-size: 24px }
+  .tools { gap: 4px; display: grid; grid-template-columns: auto 1fr auto }
+  .tools button { padding: 9px 5px; font-size: 13px }
+  #search, #sort { grid-column: 1/-1; width: 100% }
+  .file { grid-template-columns: minmax(0,1fr) auto; font-size: 14px; padding: 16px; gap: 12px 6px }
+  .file span:nth-child(n+3) { justify-self: end; text-align: right }
+  .file span:first-child { grid-column: 1/-1 }
+  .file .badge { grid-row: 2; grid-column: 1; justify-self: start }
+  .deadline { grid-column: 1/-1 }
+  .jump { display: inline-flex; margin-bottom: 12px }
+  header { gap: 10px; padding: 12px 0; font-size: 13px; flex-wrap: wrap }
+  header .brand { font-size: 20px; gap: 4px }
+  header svg { max-width: 26px }
+  .pair h1 { font-size: clamp(25px,7vw,34px); margin-block: 10px }
+  .columns { margin-top: 12px }
 }
-
-#sort { padding: 10px; border-radius: 10px; border: 1px solid #ccbdc8; background: white }
-header .brand { letter-spacing: -.055em; white-space: nowrap }
-@media (max-width: 500px) {
-  #sort { width: 100%; font-size: 16px }
+@media (max-width: 370px) {
+  .metrics { grid-template-columns: 1fr 1.25fr 1fr }
   .metrics div { font-size: 12px }
-  header .brand { font-size: 19px; gap: 4px }
+  .officer-art { display: none }
+  header { font-size: 12px; gap: 6px }
 }

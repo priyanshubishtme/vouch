@@ -115,6 +115,15 @@ async function exercise(width, height, scenario) {
   await page.waitForSelector('#files .empty')
   await page.fill('#search', ref)
   await page.click('[data-open="' + ref + '"]')
+  await page.click('[data-action=refresh]')
+  await page.waitForSelector('#files')
+  assert.equal(await page.inputValue('#search'), ref)
+  assert.equal(await page.inputValue('#sort'), 'amount')
+  await page.click('[data-open="' + ref + '"]')
+  if (width <= 800) {
+    await page.click('.jump')
+    assert.equal(await page.evaluate(() => document.body.scrollWidth), width)
+  }
   const sign = async decision => {
     await page.fill('[name=reason]', 'Fictional evidence reviewed')
     await page.fill('[name=signature]', 'Asha Rao')
@@ -165,7 +174,7 @@ async function exercise(width, height, scenario) {
 async function officerLogin(page) {
   await page.fill('#login [name=id]', 'AR-01')
   await page.fill('#login [name=password]', 'CardDesk!27')
-  await page.click('#login button')
+  await page.click('#login button.primary')
 }
 
 async function purchase() {
@@ -223,9 +232,13 @@ async function freshVisitor() {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
   try {
     await page.goto(url + 'officer.html')
+    await page.click('#reveal')
+    assert.equal(await page.getAttribute('#pass', 'type'), 'text')
+    await page.click('#reveal')
+    assert.equal(await page.getAttribute('#pass', 'type'), 'password')
     await page.fill('#login [name=id]', 'AR-01')
     await page.fill('#login [name=password]', 'incorrect')
-    await page.click('#login button')
+    await page.click('#login button.primary')
     await page.getByText('Incorrect officer ID or password.').waitFor()
     assert.equal(await page.locator('#files').count(), 0)
     await officerLogin(page)

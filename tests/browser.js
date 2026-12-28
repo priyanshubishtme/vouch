@@ -26,7 +26,7 @@ try {
     assert.match(await desk.innerText('#login-help'), /[.]env[.]officer/)
     await desk.fill('[name=id]', ' ar-01 ')
     await desk.fill('[name=password]', 'demo-test')
-    await desk.click('#login button')
+    await desk.click('#login button.primary')
     await desk.waitForSelector('#files')
     const openFile = async () => {
       const reference = await page.locator('#reference').innerText()
