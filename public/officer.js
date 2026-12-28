@@ -35,10 +35,16 @@ function signIn() {
           <path d="m16 23 6 6 11-12"/>
         </svg>
         <h2>Officer sign-in</h2>
-        <p>${preview ? 'Use your assigned practice credentials. Only claims filed in this browser appear here.' : 'Use your assigned officer credentials.'}</p>
-        <label>Officer ID<input name="id" autocomplete="off" required placeholder="AR-01"></label>
-        <label>Password<input name="password" type="password" required autocomplete="off"></label>
+        <p>${preview ? 'Public demo · Only claims filed in this browser appear here.' : 'Local server · Review claims filed on this server.'}</p>
+        <label>Officer ID<input name="id" autocomplete="username" required value="AR-01"></label>
+        <label>${preview ? 'Practice password' : 'Local officer password'}
+          <input name="password" type="password" required autocomplete="current-password" aria-describedby="login-help">
+        </label>
+        <p id="login-help">${preview
+          ? 'Use the <a href="https://github.com/priyanshubishtme/vouch#public-demo" target="_blank" rel="noopener">public demo credentials ↗</a> in the project README.'
+          : 'Use the value after the equals sign in <code>.env.officer</code> in the project folder, or the password configured by your host.'}</p>
         <button class="primary">Open my queue →</button>
+        ${preview ? '' : '<p class="alternate">Using the public demo password? <a href="https://priyanshubishtme.github.io/vouch/officer.html">Open the public desk ↗</a> Its queue is separate.</p>'}
       </form>
     </section>`
 }
@@ -56,6 +62,8 @@ async function request(action, data = {}) {
   })
   const result = await response.json()
   if (response.status === 401 && action !== 'login') signIn()
+  if (response.status === 401 && action === 'login')
+    throw Error('Check your local password and officer ID. The public demo password only works on GitHub Pages.')
   if (!response.ok) throw Error(result.error)
   return result
 }
@@ -86,7 +94,9 @@ function rows() {
       <span>${money(item.amount)}</span>
       <span>Due ${date(item.due)} →</span>
     </button>`).join('') || `<p class="empty">${queue.length
-      ? 'No claims match this view.'
+      ? (!term && filter === 'Open' && queue.every(item => item.closed)
+        ? 'All claims have been reviewed. Select Closed to see the decisions.'
+        : 'No claims match this view.')
       : 'No claims yet. Start a claim in Customer view, then refresh this queue.'}</p>`
   document.querySelectorAll('[data-tab]').forEach(tab => {
     tab.setAttribute('aria-pressed', String(tab.dataset.tab === filter))
@@ -216,6 +226,7 @@ document.addEventListener('submit', event => {
   const fields = Object.fromEntries(new FormData(event.target))
   run(async () => {
     if (event.target.matches('#login')) {
+      fields.id = fields.id.trim().toUpperCase()
       await request('login', fields)
       return authenticated()
     }

@@ -34,6 +34,10 @@ p { color: var(--quiet); line-height: 1.65; margin: 6px 0 }
   from { transform: translateY(12px); opacity: 0 }
 }
 #login h2, aside h3 { margin-top: 0 }
+#login-help, #login .alternate { font-size: 14px; line-height: 1.45; margin: 12px 0 18px }
+#login code { font-weight: 700; color: var(--action); overflow-wrap: anywhere }
+#login .alternate a, #login-help a { display: inline; color: var(--action); text-decoration: underline }
+#login .alternate { margin-bottom: 0 }
 label { display: block; margin: 18px 0 }
 input, textarea {
   margin-top: 6px;
