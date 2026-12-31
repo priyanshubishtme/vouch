@@ -2,6 +2,10 @@
 
 An independent life insurance claim concept for SBI Life IdeationX 3.0 using fictional records. The insurer prepares the card at sale. The family supplies a single signed demo death certificate. An officer reviews the evidence and signs every decision.
 
+**Where to start**
+
+Follow a fictional claim from the initial record to the review decision. Use only the supplied demo records. This independent concept does not process real insurance claims.
+
 ![LifeClaim homepage](preview.jpg)
 
 ## Public demo
@@ -110,3 +114,7 @@ Use fictional data only. Customers are identified by browser session. One passwo
 The registry, e-insurance records, hospital, KYC, penny-drop and UPI providers are simulated. There is no connection to DigiLocker, a government registry, an insurer or a payment network. No actual transfers occur.
 
 Timing, simplified Section 45 handling, coverage rules and interest assumptions illustrate the team's brief. The example uses a 5.5% sample bank rate plus two percentage points and simple interest from filing once overdue. These assumptions require legal and insurer review before real use.
+
+## Code reuse
+
+The [MIT license](LICENSE) applies to original source code contributed by Priyanshu Bisht and participating collaborators who authorized this license. This grant excludes third-party code, artwork, media, fonts, model weights, datasets, personal documents and branding. Existing notices and attribution requirements remain in effect.
